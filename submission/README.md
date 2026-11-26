@@ -33,7 +33,7 @@ Created by Sneha Dalvi for Atlassian Codegeist 2026.
 | Description sections, pitch, tagline, judge and install instructions | Copy from `02_DEVPOST_SUBMISSION.md` |
 | Demo video | Upload `TrustLens_Demo.mp4` (delivered outside the repository, because binary video files are not committed; see the final submission folder) to a public video host and paste the link; captions: `subtitles.srt` (`media/subtitles/trustlens.srt`) |
 | Image gallery | `media/screenshots/01-radar.png` ... `09-release-ready.png` |
-| Public repository link | The repo root (add a licence and make it public first; see checklist) |
+| Public repository link | https://github.com/SnehD/Trustlens (make sure it is public) |
 | Judge guide | Link `submission/JUDGE_QUICK_START.md` in the repo |
 | Optional extra reading | `05`, `06`, `11`, `12`, `16` |
 

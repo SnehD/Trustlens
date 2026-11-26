@@ -113,7 +113,7 @@ Not a working live integration, and we do not claim the Teamwork Graph bonus. Wh
 3. Real Bitbucket, CI and security-scan connectors (until then live releases stay UNKNOWN).
 4. Evaluate a verified Teamwork Graph query and the `read:graph:*` scopes.
 5. Durable audit storage (`@forge/kvs`) and a distributed lock for idempotent creation across instances.
-6. Add a licence, accessibility audit and per-team rule configuration.
+6. Accessibility audit and per-team rule configuration.
 
 ---
 

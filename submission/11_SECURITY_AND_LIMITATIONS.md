@@ -54,7 +54,7 @@ Scope: the Forge backend (`src/backend`) and manifest. This is **not** a penetra
 10. Demo ticket keys (`DEMO-n`) are kept in memory per instance (resets on cold start).
 11. Live releases list is bounded: up to 8 unreleased versions across up to 10 projects; issue scope capped at 300.
 12. The Detective answers from keyword-matched intents, not free-form reasoning.
-13. No formal accessibility audit; no licence has been chosen yet (add one before publishing).
+13. No formal accessibility audit has been done.
 14. A deployed security review is still required before real use.
 15. The Forge LLM provider is mock-tested only. It depends on a Preview API (behaviour, availability and eligibility may change), needs admin approval of the `llm` module, and a model can still word a true finding misleadingly (validation checks evidence ids and statuses, not prose).
 16. Presentation mode (`?present=1`) hides the DEMO MODE labels for the recorded video only; the normal app always labels demo data. Any public text using the demo must still say the data is fictional demo data.

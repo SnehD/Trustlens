@@ -63,7 +63,7 @@ manifest.yml     Forge manifest (placeholder app.id)
 
 ## Licence
 
-No licence has been chosen yet. **Add a licence before publishing.**
+Released under the MIT licence. See [`LICENSE`](LICENSE). Copyright (c) 2026 Sneha Dalvi.
 
 ## Trademarks
 

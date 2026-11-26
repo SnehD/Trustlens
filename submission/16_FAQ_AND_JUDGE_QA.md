@@ -66,7 +66,7 @@ Deploy and verify on a real site; verify Rovo and the Forge LLM provider; Bitbuc
 We would rather you trust a smaller, honest tool than a bigger claim. The distinctive part is the model of confidence: score vs verdict vs evidence quality, with unknown never safe. The weaknesses are listed in `12_JUDGING_CRITERIA_MAPPING.md`.
 
 **22. Licence?**
-None chosen yet; to be added before the repository is published.
+MIT. See the `LICENSE` file in the repository root.
 
 **23. Does Release Detective use an LLM?**
 By default no: the built-in investigator is deterministic rule-driven code. Optionally, with LIVE Atlassian data on a deployed site, it can use an Atlassian-hosted model through the Forge LLMs API (`@forge/llm`, documented by Atlassian as Preview) to phrase an investigation. The model only words what the deterministic assessment already computed; it never scores risk, sets readiness or takes actions. It is not used in demo mode and not used unless a capability probe succeeds. Data stays on the Atlassian platform; there is no external AI egress. Status: MOCK-TESTED / NOT VERIFIED LIVE.

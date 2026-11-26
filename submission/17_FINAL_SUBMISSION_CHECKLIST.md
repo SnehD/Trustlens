@@ -32,7 +32,7 @@ Last local runs on the developer machine: `tsc --noEmit` clean; `eslint` clean; 
 
 ## Repository
 
-- [ ] **NOT DONE** choose and add a licence file (the README says "add a licence before publishing")
+- [x] **DONE** MIT `LICENSE` file added to the repository root
 - [ ] **NOT DONE** make the repository public and record the link: ______________________
 - [ ] Confirm no secrets, tokens or personal data in the repo (`app.id` is a placeholder; no `.env` committed)
 - [ ] Confirm `.tools/` (local Node and Piper binaries, ~200 MB) and `node_modules/` are excluded from the published repo
