@@ -1,0 +1,14 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.tools/
+.env
+.env.*
+*.log
+.DS_Store
+
+# generated media (rebuild with media/src scripts; the final video is hosted separately)
+media/video/
+media/voiceover/*.wav
+media/assets/music-bed.wav

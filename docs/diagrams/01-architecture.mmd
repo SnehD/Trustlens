@@ -1,0 +1,50 @@
+flowchart LR
+  classDef ok fill:#0f2a24,stroke:#2dd4bf,color:#e6edf7
+  classDef nv fill:#2a2110,stroke:#f59e0b,color:#e6edf7,stroke-dasharray: 5 4
+  classDef core fill:#14213d,stroke:#22d3ee,color:#e6edf7
+  classDef ext fill:#1b1633,stroke:#8b5cf6,color:#e6edf7
+
+  U["Engineer / release manager"]
+  subgraph Atlassian["Atlassian Cloud (Forge)"]
+    JP["Jira global page<br/>Custom UI (React)"]:::ok
+    RV["Rovo chat<br/>Release Detective agent<br/>+ 9 actions"]:::nv
+    RS["Resolvers + Rovo action handlers<br/>(input validation, audit)"]:::ok
+    SV["Service layer"]:::ok
+    subgraph AD["Adapters"]
+      AJ["Jira REST<br/>asUser"]:::nv
+      AC["Confluence CQL<br/>rollback / runbooks"]:::nv
+      AB["Bitbucket<br/>NOT CONFIGURED"]:::nv
+      AT["Teamwork Graph<br/>UNAVAILABLE"]:::nv
+      AL["Forge LLM provider<br/>@forge/llm (Preview)"]:::nv
+    end
+  end
+  subgraph CORE["TrustLens core (pure TypeScript, no I/O)"]
+    EV["Evidence model<br/>VERIFIED / INFERRED / MISSING<br/>STALE / FAILED / UNAVAILABLE"]:::core
+    RL["10 deterministic rules<br/>R1..R10"]:::core
+    SC["Risk score 0-100<br/>100 x (1 - e^(-sum/150))"]:::core
+    RD["Readiness<br/>READY / REVIEW REQUIRED<br/>BLOCKED / UNKNOWN"]:::core
+    GR["Evidence graph<br/>+ missing links"]:::core
+    DT["Release Detective<br/>deterministic investigator"]:::core
+    RM["Remediation plan<br/>idempotent Jira issue"]:::core
+  end
+  DEMO["Local demo mode<br/>fictional dataset (Northstar Digital)"]:::ext
+
+  U --> JP
+  U --> RV
+  JP --> RS
+  RV --> RS
+  RS --> SV
+  SV --> AJ & AC & AB & AT & AL
+  AJ & AC & AB & AT --> EV
+  DEMO -. "same engine, labelled demo data" .-> EV
+  EV --> RL --> SC
+  RL --> RD
+  RL --> GR
+  RL --> DT
+  RL --> RM
+  AL -. "phrases answers only" .-> DT
+  RM -- "confirmed create" --> AJ
+
+  style Atlassian fill:#0e1630,stroke:#25314f,color:#93a3c0
+  style AD fill:#111b38,stroke:#25314f,color:#93a3c0
+  style CORE fill:#0e1630,stroke:#25314f,color:#93a3c0

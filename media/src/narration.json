@@ -1,0 +1,62 @@
+{
+  "title": "TrustLens demo video narration",
+  "author": "Sneha Dalvi",
+  "target_seconds": 290,
+  "scenes": [
+    { "id": "s1", "name": "The green pipeline illusion", "lines": [
+      { "id": "l01", "action": "hook-green", "text": "Your CI pipeline is green. Your pull requests are merged. Jira says everything is done. So the release is safe, right?" },
+      { "id": "l02", "action": "hook-reveal", "text": "Not necessarily.", "pause_after": 0.5 },
+      { "id": "l03", "action": "hook-sources", "text": "A green pipeline can't tell you what it doesn't know. Was the security review completed? Are the changes tested? Is the rollback plan documented?" }
+    ]},
+    { "id": "s2", "name": "Introducing TrustLens", "lines": [
+      { "id": "l04", "action": "intro-title", "text": "This is TrustLens. It connects the evidence behind your release, so teams can see not just whether a pipeline passed, but whether the release is actually ready." },
+      { "id": "l05", "action": "intro-radar", "text": "The data on screen is a fictional demo dataset from an invented company, not a live Jira site." }
+    ]},
+    { "id": "s3", "name": "Release risk discovery", "lines": [
+      { "id": "l06", "action": "risky-open", "text": "Here is release 2026.42. The pipeline passed. But TrustLens scores it 72 out of 100, high risk, and blocked.", "say": "Here is release twenty twenty-six point forty-two. The pipeline passed. But TrustLens scores it seventy-two out of one hundred, high risk, and blocked." },
+      { "id": "l07", "action": "risky-findings", "text": "That score is not a language model's opinion. Ten deterministic rules check the evidence, and every finding explains itself." },
+      { "id": "l08", "action": "drawer-open", "text": "Open a finding. You see why it was detected, the exact data that triggered it, and the system it came from." },
+      { "id": "l09", "action": "findings-scroll-a", "text": "An unresolved security finding in the token refresh change. A critical payment change with no regression test. A pull request merged with one of two required approvals." },
+      { "id": "l10", "action": "findings-scroll-b", "text": "An unverified dependency. A related past incident in the same module. And no documented rollback." },
+      { "id": "l11", "action": "drawer-labels", "text": "Each finding is labelled verified, inferred, or missing, so nothing looks more certain than it is." },
+      { "id": "l12", "action": "status-vs-score", "text": "Readiness is judged separately from the score. A release with missing essential evidence can never be ready, and unknown is never treated as safe." },
+      { "id": "l13", "action": "score-breakdown", "text": "The score saturates, so piling up small issues cannot inflate it beyond what the evidence supports." }
+    ]},
+    { "id": "s4", "name": "Evidence graph", "lines": [
+      { "id": "l14", "action": "graph-open", "text": "Instead of one status, TrustLens builds a release evidence graph." },
+      { "id": "l15", "action": "graph-chain", "text": "Jira issues connect to pull requests, commits, builds, tests, security findings, and the release itself." },
+      { "id": "l16", "action": "graph-path", "text": "Highlight the path from any issue to the release, and see exactly how it connects." },
+      { "id": "l17", "action": "graph-gaps", "text": "Now look at the dashed nodes. These are missing links: an issue with no pull request, a critical change with no regression test, a release with no rollback document." },
+      { "id": "l18", "action": "graph-node", "text": "Select any node to read its details and its evidence status." },
+      { "id": "l19", "action": "graph-list", "text": "Where a link is missing, TrustLens shows the gap instead of hiding it. There is also a plain list view, for accessibility." }
+    ]},
+    { "id": "s5", "name": "Release Detective", "lines": [
+      { "id": "l20", "action": "det-open", "text": "Next, Release Detective. Ask it in plain language." },
+      { "id": "l21", "action": "det-type", "text": "Why is this release risky?" },
+      { "id": "l22", "action": "det-answer", "text": "It answers only from the computed evidence: a direct answer, a summary, the findings, and links to the evidence behind each one." },
+      { "id": "l23", "action": "det-confidence", "text": "It reports confidence as a label with a stated basis, not a made-up percentage, and it lists what information is missing." },
+      { "id": "l24", "action": "det-actions", "text": "It ends with prioritized next steps and owners." },
+      { "id": "l25", "action": "det-providers", "text": "Release Detective is also built as a Rovo agent, and to phrase answers with Atlassian's hosted language models through Forge. Both need a deployed Forge site, so in this local demo the built-in investigator answers." },
+      { "id": "l26", "action": "det-boundary", "text": "It can investigate and recommend, but it never deploys, closes tickets, or invents evidence." }
+    ]},
+    { "id": "s6", "name": "Remediation and reassessment", "lines": [
+      { "id": "l27", "action": "rem-open", "text": "Now fix it. The Remediation Center turns every finding into a prioritized action, with an owner and a source." },
+      { "id": "l28", "action": "rem-create", "text": "Creating a Jira issue always asks for confirmation first, and retrying never creates a duplicate." },
+      { "id": "l29", "action": "fix-test", "text": "Back on the release, we add the missing regression test evidence." },
+      { "id": "l30", "action": "fix-more", "text": "Then record the review approval, verify the dependency, and complete the security approval." },
+      { "id": "l31", "action": "reassess", "text": "Reassess, and the risk drops, because the underlying evidence changed, not because anyone edited a number." },
+      { "id": "l32", "action": "fix-rest", "text": "Fix the problem, verify the evidence, and reassess. TrustLens makes the path to readiness visible.", "pause_after": 5.5 },
+      { "id": "l33", "action": "ready-release", "text": "And here is release 2026.41, which is ready: verified tests, completed approvals, a documented rollback, and fresh evidence.", "say": "And here is release twenty twenty-six point forty-one, which is ready: verified tests, completed approvals, a documented rollback, and fresh evidence." }
+    ]},
+    { "id": "s7", "name": "Confidence Ledger", "lines": [
+      { "id": "l34", "action": "ledger-open", "text": "The Confidence Ledger is the differentiator." },
+      { "id": "l35", "action": "ledger-statuses", "text": "It separates verified evidence from inference, missing context, stale records, and failed checks." },
+      { "id": "l36", "action": "ledger-tooltip", "text": "Each status explains itself, and coverage shows how much of the essential evidence is actually verified." },
+      { "id": "l37", "action": "ledger-close", "text": "TrustLens distinguishes verified evidence from inference and missing context, because confidence should be earned, not assumed." }
+    ]},
+    { "id": "s8", "name": "Closing", "lines": [
+      { "id": "l38", "action": "closing-card", "text": "TrustLens. Your pipeline tells you it passed. TrustLens tells you whether it should ship." },
+      { "id": "l39", "action": "closing-credit", "text": "Built for Atlassian Codegeist 2026, by Sneha Dalvi.", "say": "Built for Atlassian Codegeist twenty twenty-six, by Sneha Dalvi.", "pause_after": 2.5 }
+    ]}
+  ]
+}

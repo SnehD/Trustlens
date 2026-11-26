@@ -1,0 +1,27 @@
+flowchart TD
+  classDef step fill:#14213d,stroke:#22d3ee,color:#e6edf7
+  classDef gate fill:#2a2110,stroke:#f59e0b,color:#e6edf7
+  classDef good fill:#0f2a24,stroke:#2dd4bf,color:#e6edf7
+  classDef bad fill:#34161b,stroke:#ef4444,color:#e6edf7
+
+  Q["Question (max 500 chars, validated)"]:::step
+  P{"Provider selected"}:::gate
+  DET["Deterministic investigator<br/>maps the question to rule findings"]:::good
+  PROBE{"Forge LLM available?<br/>list() probe + live data only"}:::gate
+  PKG["Minimal EVIDENCE_PACKAGE<br/>no secrets, no emails, no assignees"]:::step
+  LLM["Atlassian-hosted model via @forge/llm<br/>must return JSON only"]:::step
+  VAL{"Validate output<br/>every cited evidence id exists?"}:::gate
+  DROP["Drop unknown ids<br/>reject if nothing valid remains"]:::bad
+  CAP["Status taken from real evidence<br/>confidence computed by code, capped at medium"]:::step
+  FB["Fallback to deterministic<br/>with a visible note"]:::bad
+  ANS["Answer: direct answer, summary, findings,<br/>evidence references, confidence label,<br/>missing information, next steps"]:::good
+  NO["Never: deploys, closes tickets,<br/>sets risk or readiness, invents evidence"]:::bad
+
+  Q --> P
+  P -- deterministic --> DET --> ANS
+  P -- forge-llm --> PROBE
+  PROBE -- no --> FB --> DET
+  PROBE -- yes --> PKG --> LLM --> VAL
+  VAL -- invalid / error / timeout --> FB
+  VAL -- some valid --> DROP --> CAP --> ANS
+  ANS -.-> NO

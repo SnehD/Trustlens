@@ -1,0 +1,307 @@
+1
+00:00:04,684 --> 00:00:08,361
+Your CI pipeline is green.
+Your pull requests are merged.
+
+2
+00:00:08,411 --> 00:00:12,285
+Jira says everything is done.
+So the release is safe, right?
+
+3
+00:00:13,035 --> 00:00:14,146
+Not necessarily.
+
+4
+00:00:14,696 --> 00:00:17,749
+A green pipeline can't tell
+you what it doesn't know.
+
+5
+00:00:17,799 --> 00:00:21,144
+Was the security review completed?
+Are the changes tested?
+
+6
+00:00:21,194 --> 00:00:23,017
+Is the rollback plan documented?
+
+7
+00:00:24,467 --> 00:00:25,449
+This is TrustLens.
+
+8
+00:00:25,499 --> 00:00:28,028
+It connects the evidence
+behind your release,
+
+9
+00:00:28,078 --> 00:00:33,473
+so teams can see not just whether a pipeline
+passed, but whether the release is actually ready.
+
+10
+00:00:34,223 --> 00:00:39,316
+The data on screen is a fictional demo dataset
+from an invented company, not a live Jira site.
+
+11
+00:00:40,766 --> 00:00:44,368
+Here is release 2026.42.
+The pipeline passed.
+
+12
+00:00:44,418 --> 00:00:49,400
+But TrustLens scores it 72 out
+of 100, high risk, and blocked.
+
+13
+00:00:50,150 --> 00:00:52,827
+That score is not a
+language model's opinion.
+
+14
+00:00:52,877 --> 00:00:57,554
+Ten deterministic rules check the evidence,
+and every finding explains itself.
+
+15
+00:00:58,304 --> 00:00:59,191
+Open a finding.
+
+16
+00:00:59,241 --> 00:01:04,872
+You see why it was detected, the exact data
+that triggered it, and the system it came from.
+
+17
+00:01:05,621 --> 00:01:09,107
+An unresolved security finding
+in the token refresh change.
+
+18
+00:01:09,157 --> 00:01:12,104
+A critical payment change
+with no regression test.
+
+19
+00:01:12,154 --> 00:01:15,521
+A pull request merged with
+one of two required approvals.
+
+20
+00:01:16,271 --> 00:01:20,960
+An unverified dependency. A related
+past incident in the same module.
+
+21
+00:01:21,010 --> 00:01:22,815
+And no documented rollback.
+
+22
+00:01:23,566 --> 00:01:29,240
+Each finding is labelled verified, inferred, or
+missing, so nothing looks more certain than it is.
+
+23
+00:01:29,989 --> 00:01:32,433
+Readiness is judged
+separately from the score.
+
+24
+00:01:32,483 --> 00:01:37,799
+A release with missing essential evidence can never
+be ready, and unknown is never treated as safe.
+
+25
+00:01:38,549 --> 00:01:44,281
+The score saturates, so piling up small issues
+cannot inflate it beyond what the evidence supports.
+
+26
+00:01:45,731 --> 00:01:49,907
+Instead of one status, TrustLens
+builds a release evidence graph.
+
+27
+00:01:50,657 --> 00:01:57,468
+Jira issues connect to pull requests, commits, builds,
+tests, security findings, and the release itself.
+
+28
+00:01:58,219 --> 00:02:02,755
+Highlight the path from any issue to the
+release, and see exactly how it connects.
+
+29
+00:02:03,504 --> 00:02:05,098
+Now look at the dashed nodes.
+
+30
+00:02:05,148 --> 00:02:08,217
+These are missing links: an
+issue with no pull request,
+
+31
+00:02:08,267 --> 00:02:12,696
+a critical change with no regression
+test, a release with no rollback document.
+
+32
+00:02:13,446 --> 00:02:16,914
+Select any node to read its
+details and its evidence status.
+
+33
+00:02:17,664 --> 00:02:21,564
+Where a link is missing, TrustLens
+shows the gap instead of hiding it.
+
+34
+00:02:21,614 --> 00:02:24,441
+There is also a plain list
+view, for accessibility.
+
+35
+00:02:25,890 --> 00:02:29,207
+Next, Release Detective.
+Ask it in plain language.
+
+36
+00:02:29,957 --> 00:02:31,614
+Why is this release risky?
+
+37
+00:02:32,364 --> 00:02:37,512
+It answers only from the computed evidence:
+a direct answer, a summary, the findings,
+
+38
+00:02:37,562 --> 00:02:40,081
+and links to the evidence behind each one.
+
+39
+00:02:40,831 --> 00:02:45,329
+It reports confidence as a label with a
+stated basis, not a made-up percentage,
+
+40
+00:02:45,379 --> 00:02:47,689
+and it lists what information is missing.
+
+41
+00:02:48,439 --> 00:02:51,350
+It ends with prioritized
+next steps and owners.
+
+42
+00:02:52,100 --> 00:02:54,891
+Release Detective is also
+built as a Rovo agent,
+
+43
+00:02:54,941 --> 00:02:59,390
+and to phrase answers with Atlassian's
+hosted language models through Forge.
+
+44
+00:02:59,440 --> 00:03:04,658
+Both need a deployed Forge site, so in this
+local demo the built-in investigator answers.
+
+45
+00:03:05,408 --> 00:03:11,720
+It can investigate and recommend, but it never
+deploys, closes tickets, or invents evidence.
+
+46
+00:03:13,170 --> 00:03:13,780
+Now fix it.
+
+47
+00:03:13,830 --> 00:03:19,598
+The Remediation Center turns every finding into
+a prioritized action, with an owner and a source.
+
+48
+00:03:20,349 --> 00:03:26,139
+Creating a Jira issue always asks for confirmation
+first, and retrying never creates a duplicate.
+
+49
+00:03:26,888 --> 00:03:30,367
+Back on the release, we add the
+missing regression test evidence.
+
+50
+00:03:31,118 --> 00:03:36,246
+Then record the review approval, verify the
+dependency, and complete the security approval.
+
+51
+00:03:36,996 --> 00:03:41,389
+Reassess, and the risk drops, because
+the underlying evidence changed,
+
+52
+00:03:41,439 --> 00:03:43,610
+not because anyone edited a number.
+
+53
+00:03:44,360 --> 00:03:47,551
+Fix the problem, verify
+the evidence, and reassess.
+
+54
+00:03:47,601 --> 00:03:50,475
+TrustLens makes the path
+to readiness visible.
+
+55
+00:03:56,025 --> 00:04:02,206
+And here is release 2026.41, which is
+ready: verified tests, completed approvals,
+
+56
+00:04:02,256 --> 00:04:05,437
+a documented rollback, and fresh evidence.
+
+57
+00:04:06,887 --> 00:04:09,275
+The Confidence Ledger
+is the differentiator.
+
+58
+00:04:10,025 --> 00:04:16,024
+It separates verified evidence from inference,
+missing context, stale records, and failed checks.
+
+59
+00:04:16,774 --> 00:04:22,959
+Each status explains itself, and coverage shows how
+much of the essential evidence is actually verified.
+
+60
+00:04:23,709 --> 00:04:28,327
+TrustLens distinguishes verified evidence
+from inference and missing context,
+
+61
+00:04:28,377 --> 00:04:31,298
+because confidence should
+be earned, not assumed.
+
+62
+00:04:32,748 --> 00:04:35,536
+TrustLens. Your pipeline
+tells you it passed.
+
+63
+00:04:35,586 --> 00:04:38,248
+TrustLens tells you
+whether it should ship.
+
+64
+00:04:38,998 --> 00:04:43,197
+Built for Atlassian Codegeist
+2026, by Sneha Dalvi.

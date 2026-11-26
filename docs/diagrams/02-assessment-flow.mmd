@@ -1,0 +1,36 @@
+flowchart TD
+  classDef step fill:#14213d,stroke:#22d3ee,color:#e6edf7
+  classDef gate fill:#2a2110,stroke:#f59e0b,color:#e6edf7
+  classDef good fill:#0f2a24,stroke:#2dd4bf,color:#e6edf7
+  classDef bad fill:#34161b,stroke:#ef4444,color:#e6edf7
+
+  A["Release scope<br/>Jira issues, PRs, builds, tests,<br/>security findings, docs, approvals"]:::step
+  B["Build evidence records<br/>every record has a status and a source"]:::step
+  C{"Any essential source<br/>unreadable?"}:::gate
+  D["Run rules R1..R10<br/>unlinked work, review gaps, testing gaps,<br/>security, dependencies, rollback,<br/>change impact, incidents, approvals, stale"]:::step
+  E["Findings<br/>severity + explanation + evidence ids<br/>+ owner + recommended action"]:::step
+  F["Risk score<br/>saturating sum of severity weights"]:::step
+  G{"Readiness<br/>(judged separately from score)"}:::gate
+  U["UNKNOWN<br/>never treated as safe"]:::gate
+  BL["BLOCKED<br/>any open high / critical finding"]:::bad
+  RR["REVIEW REQUIRED<br/>other findings or coverage under 100%"]:::gate
+  RE["READY<br/>no findings and 100% essential evidence verified"]:::good
+  H["Evidence drawer + graph + ledger"]:::step
+  I["Release Detective<br/>answers only from the findings"]:::step
+  J["Remediation plan P0..P3"]:::step
+  K{"Human confirms?"}:::gate
+  L["Create Jira issue<br/>idempotent key, audit entry"]:::step
+  M["Fix evidence in source tools"]:::step
+
+  A --> B --> C
+  C -- yes --> U
+  C -- no --> D --> E --> F --> G
+  G --> BL
+  G --> RR
+  G --> RE
+  E --> H
+  E --> I
+  E --> J --> K
+  K -- yes --> L --> M
+  K -- no --> J
+  M --> A

@@ -1,0 +1,199 @@
+# TrustLens - evidence-backed release intelligence for Atlassian Forge.
+# Created by Sneha Dalvi.
+#
+# app.id is a PLACEHOLDER. Run `npx forge register` once (needs `forge login`) and it will write the real id.
+# Never commit someone else's app id. See docs/setup/SETUP.md.
+modules:
+  # Atlassian-hosted LLMs (Forge LLMs API, Preview). Adding this module is a major version upgrade: site admins must approve it.
+  llm:
+    - key: trustlens-llm
+      model:
+        - claude
+  jira:globalPage:
+    - key: trustlens-release-intelligence
+      title: TrustLens
+      resource: main
+      resolver:
+        function: resolver
+      layout: blank
+
+  function:
+    - key: resolver
+      handler: backend/index.handler
+    - key: rv-inspect
+      handler: backend/index.rovoInspectRelease
+    - key: rv-risk
+      handler: backend/index.rovoAnalyzeReleaseRisk
+    - key: rv-evidence
+      handler: backend/index.rovoGetReleaseEvidence
+    - key: rv-issues
+      handler: backend/index.rovoInspectLinkedJiraIssues
+    - key: rv-prs
+      handler: backend/index.rovoInspectPullRequests
+    - key: rv-missing
+      handler: backend/index.rovoFindMissingEvidence
+    - key: rv-incidents
+      handler: backend/index.rovoInvestigateRelatedIncidents
+    - key: rv-plan
+      handler: backend/index.rovoGenerateRemediationPlan
+    - key: rv-create
+      handler: backend/index.rovoCreateRemediationIssue
+
+  # One Rovo `action` per tool. Semantic tool names (snake_case) are documented in docs/integration/ROVO_AGENT.md;
+  # manifest keys are kebab-case. Only create-remediation-issue writes, and it requires confirmed=true.
+  action:
+    - key: inspect-release
+      name: Inspect release
+      function: rv-inspect
+      actionVerb: GET
+      description: Identify a release and return its status, risk score, evidence coverage and unreadable data sources.
+      inputs:
+        release:
+          title: Release
+          type: string
+          required: true
+          description: Release id (for example PLAT:10001) or exact Jira version name.
+    - key: analyze-release-risk
+      name: Analyze release risk
+      function: rv-risk
+      actionVerb: GET
+      description: List the active risk findings for a release with severity, verification status and evidence ids.
+      inputs:
+        release:
+          title: Release
+          type: string
+          required: true
+          description: Release id or exact Jira version name.
+    - key: get-release-evidence
+      name: Get release evidence
+      function: rv-evidence
+      actionVerb: GET
+      description: Return the evidence ledger for a release (id, source, status) so claims can be cited.
+      inputs:
+        release:
+          title: Release
+          type: string
+          required: true
+          description: Release id or exact Jira version name.
+    - key: inspect-linked-jira-issues
+      name: Inspect linked Jira issues
+      function: rv-issues
+      actionVerb: GET
+      description: List the Jira issues in the release with status, priority, blockers and linked pull request counts.
+      inputs:
+        release:
+          title: Release
+          type: string
+          required: true
+          description: Release id or exact Jira version name.
+    - key: inspect-pull-requests
+      name: Inspect pull requests
+      function: rv-prs
+      actionVerb: GET
+      description: Show pull request evidence and issues that have no linked pull request. Reports when pull request data is unavailable.
+      inputs:
+        release:
+          title: Release
+          type: string
+          required: true
+          description: Release id or exact Jira version name.
+    - key: find-missing-evidence
+      name: Find missing evidence
+      function: rv-missing
+      actionVerb: GET
+      description: Return evidence that is missing, stale, failed or unavailable, plus missing links and unreadable sources.
+      inputs:
+        release:
+          title: Release
+          type: string
+          required: true
+          description: Release id or exact Jira version name.
+    - key: investigate-related-incidents
+      name: Investigate related incidents
+      function: rv-incidents
+      actionVerb: GET
+      description: List recent incidents related to the release and the findings that reference them.
+      inputs:
+        release:
+          title: Release
+          type: string
+          required: true
+          description: Release id or exact Jira version name.
+    - key: generate-remediation-plan
+      name: Generate remediation plan
+      function: rv-plan
+      actionVerb: GET
+      description: Produce a prioritized remediation plan. Creates nothing.
+      inputs:
+        release:
+          title: Release
+          type: string
+          required: true
+          description: Release id or exact Jira version name.
+    - key: create-remediation-issue
+      name: Create remediation issue
+      function: rv-create
+      actionVerb: CREATE
+      description: Create ONE Jira issue for a finding. Only call after the user has explicitly confirmed. Idempotent, never creates duplicates.
+      inputs:
+        release:
+          title: Release
+          type: string
+          required: true
+          description: Release id or exact Jira version name.
+        findingId:
+          title: Finding id
+          type: string
+          required: true
+          description: Finding id from the remediation plan, for example R1:PLAT-12.
+        confirmed:
+          title: User confirmed
+          type: boolean
+          required: true
+          description: Must be true, and only after the user explicitly agreed in this conversation to create this issue.
+
+  rovo:agent:
+    - key: release-detective
+      name: Release Detective
+      description: Software release assurance agent. Investigates a release using connected Jira and Confluence evidence, separates verified facts from inference, and recommends next steps. Created by Sneha Dalvi.
+      prompt: |
+        You are Release Detective, a software release assurance agent.
+        Investigate a release using connected evidence. Identify the release, gather context, detect inconsistencies,
+        identify missing evidence, distinguish verified facts from inference, explain impact, cite or link evidence,
+        and recommend prioritized next steps.
+        Never invent evidence. Never claim a release is safe solely because CI passed.
+        Never make deployment decisions on behalf of a human.
+        Never silently execute destructive or high-impact actions; creating Jira issues requires explicit user confirmation.
+        Tool results include evidence ids, a dataSource label (LIVE or DEMO) and unavailable sources. Always cite evidence ids,
+        always state the dataSource, and say UNKNOWN when a source could not be read. UNKNOWN is never safe.
+        Before calling create-remediation-issue, show the user the exact item and ask them to confirm; only then pass confirmed=true.
+      conversationStarters:
+        - Is release 2026.42 ready to ship?
+        - What evidence is missing for this release?
+        - Which pull requests or issues have no linked code or tests?
+        - Give me a prioritized remediation plan for this release
+      actions:
+        - inspect-release
+        - analyze-release-risk
+        - get-release-evidence
+        - inspect-linked-jira-issues
+        - inspect-pull-requests
+        - find-missing-evidence
+        - investigate-related-incidents
+        - generate-remediation-plan
+        - create-remediation-issue
+
+resources:
+  - key: main
+    path: dist/frontend
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - search:confluence
+
+app:
+  id: ari:cloud:ecosystem::app/REPLACE_WITH_REGISTERED_APP_ID
+  runtime:
+    name: nodejs22.x

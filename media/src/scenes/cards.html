@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TrustLens video scenes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0b1020; --panel:#121a30; --line:#25314f; --text:#e6edf7; --muted:#93a3c0; --cyan:#22d3ee; --teal:#2dd4bf; --violet:#8b5cf6; --amber:#f59e0b; --red:#ef4444; --green:#22c55e; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; width:100%; height:100%; background:var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,sans-serif; overflow:hidden; }
+  .stage { position:fixed; inset:0; display:grid; place-items:center; }
+  .grid-bg { position:fixed; inset:0; background-image:linear-gradient(var(--line) 1px, transparent 1px),linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size:64px 64px; opacity:.22; mask-image:radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+  .scene { position:absolute; inset:0; display:grid; place-items:center; opacity:0; transition:opacity .7s ease; pointer-events:none; }
+  body[data-scene="hook"] #hook, body[data-scene="title"] #title, body[data-scene="closing"] #closing { opacity:1; }
+
+  /* HOOK */
+  .pipeline { display:flex; gap:28px; align-items:center; transition:opacity .8s, filter .8s, transform .8s; }
+  .stagebox { width:250px; padding:26px 22px; border:1.5px solid var(--line); border-radius:16px; background:var(--panel); text-align:center; opacity:0; transform:translateY(14px); transition:all .6s ease; }
+  .stagebox .tick { width:56px; height:56px; border-radius:50%; margin:0 auto 14px; display:grid; place-items:center; background:rgba(34,197,94,.14); border:2px solid var(--green); color:var(--green); font-size:30px; font-weight:700; }
+  .stagebox h3 { margin:0; font-size:26px; font-weight:600; }
+  .stagebox p { margin:6px 0 0; color:var(--muted); font-size:18px; }
+  .arrow { color:var(--line); font-size:40px; opacity:0; transition:opacity .6s; }
+  body[data-phase="green"] .stagebox, body[data-phase="green"] .arrow,
+  body[data-phase="reveal"] .stagebox, body[data-phase="reveal"] .arrow { opacity:1; transform:none; }
+  body[data-phase="green"] .stagebox:nth-child(1){transition-delay:.2s} body[data-phase="green"] .stagebox:nth-child(3){transition-delay:.9s}
+  body[data-phase="green"] .stagebox:nth-child(5){transition-delay:1.6s} body[data-phase="green"] .stagebox:nth-child(7){transition-delay:2.3s}
+  .safe { position:absolute; bottom:18%; font-size:46px; font-weight:600; letter-spacing:.2px; opacity:0; transition:opacity .6s 3s; }
+  body[data-phase="green"] .safe { opacity:1; }
+  .reveal { position:absolute; font-size:150px; font-weight:700; letter-spacing:-2px; opacity:0; transform:scale(.96); transition:all .7s ease; }
+  body[data-phase="reveal"] .reveal { opacity:1; transform:none; }
+  body[data-phase="reveal"] .pipeline { opacity:.12; filter:blur(5px); transform:scale(.97); }
+  body[data-phase="reveal"] .safe, body[data-phase="sources"] .safe { opacity:0; transition-delay:0s; }
+  body[data-phase="sources"] .pipeline, body[data-phase="sources"] .reveal { opacity:0; }
+  .sources { position:absolute; inset:0; opacity:0; transition:opacity .8s; }
+  body[data-phase="sources"] .sources { opacity:1; }
+  .src { position:absolute; width:300px; padding:22px 24px; border:1.5px dashed #3a4a73; border-radius:16px; background:var(--panel); font-size:26px; font-weight:600; opacity:0; transform:translateY(16px); transition:all .7s ease; }
+  .src small { display:block; margin-top:8px; font-size:20px; font-weight:500; color:var(--muted); }
+  .src .q { color:var(--amber); }
+  body[data-phase="sources"] .src { opacity:1; transform:none; }
+  .s1{left:11%;top:22%;transition-delay:.1s} .s2{left:38%;top:14%;transition-delay:.6s} .s3{left:65%;top:24%;transition-delay:1.1s}
+  .s4{left:20%;top:58%;transition-delay:1.6s} .s5{left:54%;top:60%;transition-delay:2.1s}
+  .gapq { position:absolute; left:0; right:0; bottom:9%; text-align:center; font-size:44px; font-weight:600; opacity:0; transition:opacity .7s 3s; }
+  .gapq span { color:var(--amber); }
+  body[data-phase="sources"] .gapq { opacity:1; }
+
+  /* TITLE + CLOSING */
+  .brand { display:flex; flex-direction:column; align-items:center; text-align:center; gap:22px; }
+  .brand img { width:170px; height:170px; opacity:0; transform:scale(.8); transition:all .9s cubic-bezier(.2,.8,.2,1); }
+  .brand h1 { margin:0; font-size:104px; letter-spacing:12px; font-weight:700; opacity:0; transform:translateY(10px); transition:all .9s .3s ease; }
+  .brand h1 b { background:linear-gradient(90deg,var(--cyan),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .brand .tag { font-size:36px; color:var(--muted); max-width:1200px; line-height:1.35; opacity:0; transition:opacity .9s .9s; }
+  .brand .tag em { color:var(--text); font-style:normal; }
+  .brand .credit { font-size:28px; color:var(--muted); opacity:0; transition:opacity .9s 1.8s; margin-top:18px; }
+  .brand .credit strong { color:var(--text); font-weight:600; }
+  body[data-scene="title"] #title img, body[data-scene="title"] #title h1, body[data-scene="title"] #title .tag,
+  body[data-scene="closing"] #closing img, body[data-scene="closing"] #closing h1, body[data-scene="closing"] #closing .tag, body[data-scene="closing"] #closing .credit { opacity:1; transform:none; }
+  .rule { width:120px; height:3px; border-radius:3px; background:linear-gradient(90deg,var(--cyan),var(--violet)); }
+</style>
+</head>
+<body data-scene="hook" data-phase="idle">
+<div class="grid-bg"></div>
+<div class="stage">
+  <section class="scene" id="hook" aria-label="The green pipeline illusion">
+    <div class="pipeline">
+      <div class="stagebox"><div class="tick">&#10003;</div><h3>Build</h3><p>passed</p></div><div class="arrow">&rarr;</div>
+      <div class="stagebox"><div class="tick">&#10003;</div><h3>Tests</h3><p>passed</p></div><div class="arrow">&rarr;</div>
+      <div class="stagebox"><div class="tick">&#10003;</div><h3>Merged</h3><p>PRs merged</p></div><div class="arrow">&rarr;</div>
+      <div class="stagebox"><div class="tick">&#10003;</div><h3>Jira</h3><p>all Done</p></div>
+    </div>
+    <div class="safe">So the release is safe&hellip; right?</div>
+    <div class="reveal">Not necessarily.</div>
+    <div class="sources">
+      <div class="src s1">Jira<small>Done, but linked to code?</small></div>
+      <div class="src s2">Code changes<small>Reviewed by everyone required? <span class="q">?</span></small></div>
+      <div class="src s3">Tests<small>Regression covered? <span class="q">?</span></small></div>
+      <div class="src s4">Security<small>Review finished? <span class="q">?</span></small></div>
+      <div class="src s5">Docs<small>Rollback documented? <span class="q">?</span></small></div>
+      <div class="gapq">Five tools. Five separate answers. <span>No shared context.</span></div>
+    </div>
+  </section>
+  <section class="scene" id="title" aria-label="TrustLens title">
+    <div class="brand"><img src="../../assets/trustlens-logo.svg" alt=""><h1><b>TRUST</b>LENS</h1><div class="rule"></div>
+      <div class="tag">Release intelligence &middot; Evidence &middot; AI trust</div></div>
+  </section>
+  <section class="scene" id="closing" aria-label="Closing card">
+    <div class="brand"><img src="../../assets/trustlens-logo.svg" alt=""><h1><b>TRUST</b>LENS</h1><div class="rule"></div>
+      <div class="tag">Your pipeline tells you it passed.<br><em>TrustLens tells you whether it should ship.</em></div>
+      <div class="credit">Built for Atlassian Codegeist 2026 &middot; Created by <strong>Sneha Dalvi</strong></div></div>
+  </section>
+</div>
+<script>
+  // Driven by the recorder: window.tl.scene('hook'|'title'|'closing'), window.tl.phase('green'|'reveal'|'sources')
+  window.tl = {
+    scene(n){ document.body.dataset.scene = n; },
+    phase(n){ document.body.dataset.phase = n; }
+  };
+  const q = new URLSearchParams(location.search);
+  if (q.get('scene')) window.tl.scene(q.get('scene'));
+  if (q.get('phase')) window.tl.phase(q.get('phase'));
+</script>
+</body>
+</html>
