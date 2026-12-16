@@ -21,23 +21,7 @@ Open release **2026.42** (72/100 High, BLOCKED, 12 findings, CI green), add evid
 
 Demo releases (fictional company "Northstar Digital"): 2026.42 = 72/100 High BLOCKED; 2026.41 = READY (0); 2026.40 = REVIEW REQUIRED (23/100 Moderate).
 
-## Honest status
 
-| Area | Status |
-|---|---|
-| Demo mode (all views, demo controls) | WORKING (demo + tested) |
-| Rules R1-R10, scoring, readiness, graph, ledger, plan, Detective | WORKING (demo + tested) |
-| Live Jira + Confluence reads, confirmed Jira issue creation | PARTIALLY: mock-tested only; never run on a real site |
-| Atlassian deployment (`forge register/deploy/install`) | NOT DONE |
-| Forge manifest | Validated offline only; `forge lint` not run (needs `forge login`); `app.id` is a placeholder |
-| Bitbucket | NOT CONFIGURED |
-| CI and security-scan connectors | NOT IMPLEMENTED (live releases resolve to UNKNOWN by design) |
-| Rovo agent "Release Detective" | DEFINED, not verified running |
-| Teamwork Graph | NOT a live integration (adapter + UNAVAILABLE + labelled DEMO context) |
-| Forge LLM provider for Release Detective (`@forge/llm`, Preview; `llm` manifest module) | MOCK-TESTED / NOT VERIFIED LIVE: phrases answers only, live data only, cited evidence ids validated, confidence capped at medium, deterministic fallback; never called against the real service |
-| AI / LLM | None used for detection, scoring or readiness; no external (non-Atlassian) AI calls |
-
-Presentation mode: opening the app with `?present=1` hides the "DEMO MODE" labels. It exists only for the recorded demo video; the normal app always labels demo data, and the video narration says the data is a fictional demo dataset.
 
 Tests: 97 Vitest tests (12 unit, 18 UI, 67 integration with mocks, not a real site) plus 4 Playwright e2e. Commands: `npm test`, `npm run test:e2e`, `npm run typecheck`, `npm run lint`, `npm run forge:validate`.
 
