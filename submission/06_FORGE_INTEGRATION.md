@@ -1,6 +1,6 @@
 # 06 - Forge integration
 
-**Status: designed for Forge; manifest validated offline; NOT deployed, NOT installed, NOT run on any Atlassian site.** Source documents: `docs/integration/FORGE_INTEGRATION.md`, `docs/setup/SETUP.md`.
+**Status: built for Forge; registered, deployed and installed on Jira and Confluence (production); verified live on a real Jira Cloud site (18 Dec 2026).** Source documents: `docs/integration/FORGE_INTEGRATION.md`, `docs/setup/SETUP.md`.
 
 ## Manifest summary (`manifest.yml`)
 
@@ -14,7 +14,7 @@
 | Scopes | `read:jira-work`, `write:jira-work`, `search:confluence` |
 | Runtime | `nodejs22.x` |
 | External egress | none declared (`permissions.external` absent) |
-| `app.id` | **placeholder** `ari:cloud:ecosystem::app/REPLACE_WITH_REGISTERED_APP_ID`; `forge register` replaces it |
+| `app.id` | real id written by `forge register` (`ari:cloud:ecosystem::app/dd2bc907-9ed7-4559-853e-9ebac8449cba`); the id is not a secret |
 
 Function keys are kept short (`rv-*`) because the manifest validator limits function keys to 23 characters.
 
@@ -43,7 +43,7 @@ The legacy `/rest/api/3/search` was removed by Atlassian, so only `/search/jql` 
 - Incidents = issues labelled `incident` in the last 90 days.
 - Rollback/runbook docs = Confluence pages with `rollback` or `runbook` plus the project or version name in the title; verified only when labelled `rollback-verified`.
 - PR ids come from Jira remote links to `bitbucket.org` or `github.com` pull-request URLs. **No PullRequest, build, test or URL is fabricated.**
-- `dataset.unavailable` always contains `bitbucket`, `ci`, `security-scan`, so **every live release is UNKNOWN today, by design**.
+- `dataset.notConfigured` contains `bitbucket`, `ci`, `security-scan`; tests, security findings and approvals are **inferred from Jira labels, issue types and links** (INFERRED, never VERIFIED; `docs/setup/JIRA_CONVENTIONS.md`). `dataset.unavailable` lists Jira or Confluence when they cannot be read, and then the release is **UNKNOWN**. Mock-tested only; not run on a real site.
 
 ## Forge LLM provider (MOCK-TESTED / NOT VERIFIED LIVE)
 
@@ -60,13 +60,13 @@ Uses the official `@forge/llm` package (Forge LLMs API, documented by Atlassian 
 | `jira:globalPage`, `rovo:agent`, `action` module fields; `nodejs22.x`; scope names | VERIFIED in Atlassian docs / installed `@forge/manifest` 13.9.1 |
 | `manifest.yml` (including the `llm` module) passes the CLI schema validation | VERIFIED offline (`npm run forge:validate`) |
 | `@forge/llm` calls and the Forge LLM provider against the real service | MOCK-TESTED / NOT VERIFIED LIVE (Preview API; needs deploy, install, admin approval, eligibility) |
-| `forge lint` | **NOT RUN**: requires `forge login` |
-| `app.id` placeholder and `forge register` | VERIFIED in docs; **not registered** |
-| `handler: backend/index.<export>` resolves to `src/backend/index.ts` | NOT VERIFIED (not bundled or deployed) |
-| Backend bundles with the Forge bundler (TypeScript, `../core` imports) | NOT VERIFIED (`forge deploy` not run) |
+| `forge lint` | VERIFIED: "No issues found" (local run, 18 Dec 2026) |
+| `app.id` and `forge register` | VERIFIED: registered; real id in `manifest.yml` |
+| `handler: backend/index.<export>` resolves to `src/backend/index.ts` | VERIFIED: deployed, and the app answers from Jira |
+| Backend bundles with the Forge bundler (TypeScript, `../core` imports) | VERIFIED: `forge deploy` succeeded |
 | Custom UI renders inside Jira | NOT VERIFIED |
-| Resolver/adapter behaviour, pagination, 401/403/429/500/timeout mapping, idempotent create, confirmation gate | MOCK-TESTED only |
-| Anything against a real Jira/Confluence site (JQL, issue type "Task", "Relates" link, issue property API, consent flow) | **NOT RUN** |
+| Resolver/adapter behaviour, pagination, 401/403/429/500/timeout mapping, idempotent create, confirmation gate | MOCK-TESTED, plus live reads VERIFIED on a real site |
+| Live Jira reads (JQL, fix versions, labels) and Confluence search (rollback pages) | **VERIFIED live** (18 Dec 2026, PAY sample project) |
 | Bitbucket from a Jira-installed app | NOT VERIFIED, not implemented |
 
 ## Known limitations

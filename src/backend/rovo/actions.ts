@@ -34,7 +34,9 @@ export const inspectRelease = (payload: unknown, context?: ActionContext) => run
   return {
     dataSource: d.dataSource, release: { id: d.release.id, name: d.release.name, service: d.release.service, project: d.release.project, plannedDate: d.release.plannedDate || undefined },
     status: a.status, statusReasons: a.statusReasons, riskScore: a.riskScore, riskBand: a.riskBand, coverage: a.coverage,
-    unavailableSources: d.unavailable ?? [], note: "A passing pipeline alone does not make a release safe. UNKNOWN means required data could not be read.",
+    unavailableSources: d.unavailable ?? [], notConfiguredSources: d.notConfigured ?? [],
+    evidenceMode: d.jiraNative ? "Jira-native: tests, security and approvals are INFERRED from Jira labels, issue types and links (no CI, scanner or Bitbucket read)." : undefined,
+    note: "A passing pipeline alone does not make a release safe. UNKNOWN means required data could not be read.",
   };
 });
 
@@ -63,11 +65,11 @@ export const inspectLinkedJiraIssues = (payload: unknown, context?: ActionContex
 
 export const inspectPullRequests = (payload: unknown, context?: ActionContext) => run(async () => {
   const { dataset: d, assessment: a } = await bundle(payload, ctxOf(context));
-  const bbUnavailable = (d.unavailable ?? []).includes("bitbucket");
+  const bbUnavailable = (d.unavailable ?? []).includes("bitbucket") || (d.notConfigured ?? []).includes("bitbucket");
   return {
     dataSource: d.dataSource,
     pullRequests: d.pullRequests.slice(0, MAX).map((p) => ({ id: p.id, title: p.title, merged: p.merged, approvals: `${p.reviewers.filter((r) => r.approved).length}/${p.requiredApprovals}`, touchesCriticalModule: p.touchesCriticalModule, evidenceId: `ev:pr:${p.id}` })),
-    issuesWithoutPullRequest: d.issues.filter((i) => !i.isSecurity && i.type !== "Epic" && i.prIds.length === 0).map((i) => i.key),
+    issuesWithoutPullRequest: d.issues.filter((i) => !i.isSecurity && i.type !== "Epic" && i.prIds.length === 0 && (!i.convention || (i.convention.kind === "change" && !i.convention.noCodeChange))).map((i) => i.key),
     relatedFindings: a.activeFindings.filter((f) => f.ruleId === "R1" || f.ruleId === "R2").map((f) => ({ id: f.id, evidenceIds: f.evidenceIds })),
     limitation: bbUnavailable ? "Pull request details (reviews, merge state) are UNAVAILABLE: Bitbucket is not connected. Only Jira remote links are read." : undefined,
   };

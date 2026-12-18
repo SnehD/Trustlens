@@ -69,6 +69,7 @@ export function buildPackage(ctx: DetectiveContext) {
     release: { id: ctx.dataset.release.id, name: ctx.dataset.release.name, service: ctx.dataset.release.service, dataSource: ctx.dataset.dataSource },
     status: a.status, riskScore: a.riskScore, riskBand: a.riskBand, coveragePercent: a.coverage.percent, statusReasons: a.statusReasons.slice(0, 10),
     unavailableSources: ctx.dataset.unavailable ?? [],
+    ...(ctx.dataset.jiraNative ? { evidenceMode: "Jira-native: tests, security and approvals are INFERRED from Jira labels, issue types and links; no CI, scanner or Bitbucket was read." } : {}),
     findings: a.activeFindings.slice(0, 20).map((f) => ({ id: f.id, severity: f.severity, title: f.title, explanation: f.explanation, verification: f.verification, evidenceIds: f.evidenceIds, recommendedAction: f.recommendedAction, ownerRole: f.owner })),
     evidence: a.evidence.slice(0, 80).map((e) => ({ id: e.id, type: e.type, title: e.title.slice(0, 160), source: e.source, status: e.status })),
   };
@@ -108,6 +109,7 @@ export function validateModelAnswer(raw: string, question: string, ctx: Detectiv
   const missing = [...strs(j.missingInfo, 6, 240)];
   if (ctx.dataset.dataSource === "DEMO") missing.push("This is DEMO data. No live Jira or Bitbucket records were read.");
   if (ctx.dataset.unavailable?.length) missing.push(`Unreadable sources: ${ctx.dataset.unavailable.join(", ")}.`);
+  if (ctx.dataset.jiraNative) missing.push("Tests, security and approvals are inferred from Jira labels, issue types and links; no CI, scanner or Bitbucket was read.");
   return {
     question, provider: "forge-llm", providerNote: `Written by Forge LLM (${model}) over the deterministic assessment; every cited id was checked against real evidence.`,
     directAnswer: direct, summary, findings, evidenceRefs,

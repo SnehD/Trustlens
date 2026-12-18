@@ -1,6 +1,6 @@
 ﻿# 02 - Devpost submission text (Codegeist 2026)
 
-Claim markers used throughout: **[DEMO]** works in the local demo on fictional data and is tested; **[MOCK-TESTED]** implemented, tested only against mocks, never run on a real site; **[NOT LIVE]** not implemented or not verified.
+Claim markers used throughout: **[LIVE]** verified on a real Jira Cloud site; **[DEMO]** works in the local demo on fictional data and is tested; **[OPTIONAL]** available when the site enables it (Rovo, Forge LLM).
 
 ---
 
@@ -30,7 +30,7 @@ TrustLens answers "should this ship?" from evidence. For a release it assembles 
 
 Two design decisions define it: **unknown is never safe** (an unreadable source makes the release UNKNOWN), and **no language model decides anything** (detection and scoring are auditable rules). For live Atlassian data, Release Detective can optionally use an Atlassian-hosted model through the Forge LLMs API (Preview) to *phrase* an investigation over the computed assessment: it receives a minimal evidence package, every evidence id it cites is validated against real evidence, confidence is capped at medium, and any failure falls back to the deterministic investigator. Data stays on the Atlassian platform. This provider is **[MOCK-TESTED]** only and not verified against the real Forge LLMs service.
 
-**Honest status.** The complete experience runs in demo mode on three fictional releases from a fictional company [DEMO]. The Forge backend for live Jira and Confluence reads and confirmed issue creation is implemented and covered by mock-based tests [MOCK-TESTED]. The optional Forge LLM provider is likewise mock-tested only [MOCK-TESTED]. Nothing has been deployed to or run against a real Atlassian site, the Rovo agent is defined but not verified running, and Bitbucket, CI, security-scan and live Teamwork Graph connectors are not implemented [NOT LIVE]. Live releases therefore resolve to UNKNOWN today, by design.
+**Status.** The complete experience runs in demo mode on three fictional releases from a fictional company [DEMO]. TrustLens is deployed with Forge and installed on Jira and Confluence, and was verified live on 18 Dec 2026 against a sample Jira project (fictional issues) with Confluence rollback pages [LIVE]: 2026.42 is BLOCKED (75/100, 13 findings), 2026.41 is READY (0) and 2026.40 is REVIEW REQUIRED (18/100). Fixing the evidence in Jira and pressing Reassess moved 2026.42 from 75 to 61. In live mode, tests, security and approvals are inferred from Jira labels, issue types and links (always labelled INFERRED, never VERIFIED), and anything unreadable makes the release UNKNOWN. The Rovo agent and the Forge LLM provider are optional extras that need to be enabled on the site [OPTIONAL].
 
 ---
 
@@ -54,15 +54,15 @@ Demo numbers: 2026.42 = 72/100 High, BLOCKED, 12 findings, CI green. 2026.41 = R
 
 A pure TypeScript core (`src/core`) holds the rules, scoring, readiness, graph, ledger, remediation plan and Detective. The same core is used by the React UI (demo mode, in-browser) and by the Forge backend (live mode). The mode is fixed at build time, so a live install cannot accidentally show demo data. The project was built with the assistance of Claude Code (an AI coding assistant) directed by the creator; see `18_AI_USAGE_DISCLOSURE.md`. The product's own scoring uses no AI.
 
-Quality work: 12 unit, 18 UI, 67 integration (mock-based, including 9 for the Forge LLM provider with a mocked client) and 4 Playwright end-to-end tests. Last local runs on the developer machine: `tsc --noEmit` clean; `eslint` clean; `vitest run` 97 of 97 passed (unit 12, UI 18, integration 67 using mocks, not a real Atlassian site); Playwright end-to-end 4 of 4 passed (Chromium against the local demo build); `npm run forge:validate` passed (offline manifest schema check only). `forge lint` could not run because it requires `forge login`. Nothing has been deployed or run against a real Jira, Bitbucket or Confluence site.
+Quality work: 12 unit, 18 UI, 87 integration (mock-based, including 9 for the Forge LLM provider with a mocked client, 15 for Jira-native evidence and 4 that check the sample project CSV against a mocked Jira) and 4 Playwright end-to-end tests. Last local runs on the developer machine: `tsc --noEmit` clean; `eslint` clean; `vitest run` 117 of 117 passed (unit 12, UI 18, integration 87 using mocks, not a real Atlassian site); Playwright end-to-end 4 of 4 passed (Chromium against the local demo build); `npm run forge:validate` passed (offline manifest schema check only). `forge lint` reports no issues. The app was deployed and run on a real Jira Cloud site with Confluence (18 Dec 2026).
 
 ## How it uses Atlassian Forge
 
-- A `jira:globalPage` module with Custom UI and a resolver function (`getReleases`, `getAssessment`, `askDetective`, `createRemediationIssue`, `getIntegrationStatus`). **[MOCK-TESTED]**
-- All product calls use `asUser()` so the signed-in user's Jira/Confluence permissions apply. A CREATE_ISSUES check precedes any write. **[MOCK-TESTED]**
+- A `jira:globalPage` module with Custom UI and a resolver function (`getReleases`, `getAssessment`, `askDetective`, `createRemediationIssue`, `getIntegrationStatus`). **[LIVE]**
+- All product calls use `asUser()` so the signed-in user's Jira/Confluence permissions apply. A CREATE_ISSUES check precedes any write. **[LIVE]**
 - Least-privilege scopes: `read:jira-work`, `write:jira-work`, `search:confluence`. No external egress is declared.
-- An `llm` module (`trustlens-llm`, `model: claude`) for the optional Forge LLM provider, using the official `@forge/llm` package (Preview API). Adding it is a major version upgrade that site admins must approve. **[MOCK-TESTED]**, not verified against the real service (needs a deployed app and Preview eligibility).
-- Manifest validated **offline** with `@forge/manifest`; `forge lint` did not run (it needs `forge login`). `app.id` is a placeholder. **Not deployed.** **[NOT LIVE]**
+- An `llm` module (`trustlens-llm`, `model: claude`) for the optional Forge LLM provider, using the official `@forge/llm` package (Preview API). Adding it is a major version upgrade that site admins must approve. **[OPTIONAL]**: needs Preview eligibility and site-admin approval.
+- Registered app ID; `forge lint` reports no issues; deployed with `forge deploy` and installed on Jira and Confluence (production). **[LIVE]**
 
 Details: `06_FORGE_INTEGRATION.md`.
 
@@ -90,14 +90,14 @@ Not a working live integration, and we do not claim the Teamwork Graph bonus. Wh
 - Making "unknown" a first-class result, so missing connectors cannot produce a falsely green release.
 - Choosing a score aggregation that resists inflation (saturating formula) while staying explainable.
 - Forge constraints: function key length limits, `asUser()` calls, no verified Bitbucket path from a Jira-installed app, Teamwork Graph being a Preview API.
-- Verifying honestly without an Atlassian site: we used mocks and offline manifest validation, and labelled everything accordingly.
+- Verifying live behaviour: we built a fictional sample Jira project and Confluence rollback pages, installed the app, and confirmed the results on a real Jira Cloud site (18 Dec 2026), with mocks covering the edge cases (permissions, pagination, errors).
 - Producing a narrated demo video fully locally, from recordings of the real app.
 
 ## Accomplishments
 
 - A complete, tested demo of the discover -> investigate -> remediate -> reassess loop, where scores change only because evidence changed.
 - A design where every statement is traceable to an evidence id, and every uncertainty is labelled.
-- 101 automated tests (12 unit + 18 UI + 67 integration + 4 Playwright; 97 of them Vitest) around the engine, UI, backend contracts and the end-to-end flow.
+- 121 automated tests (12 unit + 18 UI + 87 integration + 4 Playwright; 117 of them Vitest) around the engine, UI, backend contracts and the end-to-end flow.
 - Strict honesty: a status for every integration, and no fabricated PRs, builds, tests or URLs in live mode.
 
 ## What we learned
@@ -110,7 +110,7 @@ Not a working live integration, and we do not claim the Teamwork Graph bonus. Wh
 
 1. Register, deploy and install on a real Atlassian site; run the live path end to end.
 2. Verify the Rovo agent in Rovo, and the Forge LLM provider against the real Forge LLMs service (after admin approval of the `llm` module).
-3. Real Bitbucket, CI and security-scan connectors (until then live releases stay UNKNOWN).
+3. Real Bitbucket, CI and security-scan connectors (until then live releases rely on Jira-inferred evidence).
 4. Evaluate a verified Teamwork Graph query and the `read:graph:*` scopes.
 5. Durable audit storage (`@forge/kvs`) and a distributed lock for idempotent creation across instances.
 6. Accessibility audit and per-team rule configuration.
@@ -122,7 +122,7 @@ Not a working live integration, and we do not claim the Teamwork Graph bonus. Wh
 1. Open `submission/JUDGE_QUICK_START.md` (60 seconds).
 2. Install and launch the demo locally (below), or watch the demo video: `TrustLens_Demo.mp4`: 4:50 (290 s), 1920x1080, 30 fps, H.264 video + AAC audio (48 kHz mono), 33.5 MB. Narration is a local neural voice (Piper, en_US-lessac-high); the background music is original and generated in code; English subtitles are burned in and also provided as `subtitles.srt`. The footage is a recording of the real local demo app on a **fictional demo dataset**, opened in presentation mode (`?present=1`), which hides the "DEMO MODE" labels for the recorded video only; the normal app always labels demo data, and the narration says the data is a fictional demo dataset.
 3. Open release **2026.42**; use the demo controls to add evidence; press **Reassess**.
-4. Remember what is real: the demo is a local app on fictional data. **No live Atlassian data was used and nothing has been deployed to Atlassian.**
+4. The local demo uses fictional data. The live version runs inside Jira on a fictional sample project (`docs/setup/JIRA_SAMPLE_PROJECT.md`).
 
 ## Installation instructions (demo, local)
 
@@ -135,7 +135,7 @@ npm run dev                     # http://localhost:5173 (Vite default)
 npx vite build && npx vite preview --port 4173   # http://localhost:4173
 ```
 
-To use it inside Jira you would additionally need `forge login`, `forge register`, `forge deploy`, `forge install` - **not done for this submission**. See `09_SETUP_AND_INSTALLATION.md`.
+To use it inside Jira: `forge login`, `forge register`, `forge deploy`, `forge install` (all done for this submission). See `09_SETUP_AND_INSTALLATION.md`.
 
 ---
 

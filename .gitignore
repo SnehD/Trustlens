@@ -12,3 +12,6 @@ playwright-report/
 media/video/
 media/voiceover/*.wav
 media/assets/music-bed.wav
+
+# local video-recording scripts and outputs (contain machine paths; the final video is hosted separately)
+media/live/

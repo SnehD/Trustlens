@@ -35,7 +35,7 @@ describe("Rovo action wrappers", () => {
     expect(ROVO_TOOLS).toHaveLength(9);
     expect(manifest).toContain("actionVerb: CREATE");
     expect(manifest).toContain("Never claim a release is safe solely because CI passed");
-    expect(manifest).toContain("REPLACE_WITH_REGISTERED_APP_ID");
+    expect(manifest).toMatch(/id: ari:cloud:ecosystem::app\/[0-9a-f-]{36}/);
   });
 
   it("read tools return concise JSON with evidence ids and the data source label", async () => {

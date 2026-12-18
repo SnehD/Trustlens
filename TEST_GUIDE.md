@@ -10,7 +10,7 @@ Anyone can run and verify TrustLens locally in about 10 minutes. **No Atlassian 
 | The rule engine, risk score, readiness, evidence graph, Confidence Ledger | The Rovo agent running inside Rovo chat |
 | Release Detective (built-in deterministic investigator) | The Forge LLM provider against the real Forge LLMs service (it is tested with a mocked client only) |
 | Remediation with confirmation and duplicate protection (demo ticket keys) | Teamwork Graph (reported UNAVAILABLE; demo context only) |
-| All automated tests (97 unit/UI/integration + 4 browser end-to-end) | |
+| All automated tests (117 unit/UI/integration + 4 browser end-to-end) | |
 
 Demo data is fictional and is never mixed with live data. The normal app shows a **DEMO MODE** label on every screen.
 
@@ -58,7 +58,7 @@ npm run lint          # ESLint with zero warnings allowed
 npm test              # all Vitest suites
 ```
 
-Expected `npm test` result: **7 test files, 97 tests passed** (unit 12, UI 18, integration 67). You can run a suite alone: `npm run test:unit`, `npm run test:ui`, `npm run test:integration`.
+Expected `npm test` result: **9 test files, 117 tests passed** (unit 12, UI 18, integration 87). You can run a suite alone: `npm run test:unit`, `npm run test:ui`, `npm run test:integration`.
 
 Browser end-to-end tests (Playwright, Chromium):
 
@@ -83,7 +83,7 @@ Expected: `manifest.yml is valid (offline schema validation)`. This is a schema 
 |---|---|---|
 | Unit | `tests/unit` | Scoring is monotonic and bounded; bands; all 10 rules carry metadata; every finding cites existing evidence; UNKNOWN is never SAFE; missing rollback blocks READY; stale evidence uses the threshold; fixing all findings takes 2026.42 to READY |
 | UI | `tests/ui` | Dashboard, release selection, evidence drawer (Esc closes), dismiss with reason, graph selection and list fallback, Detective answers, idempotent remediation, demo controls change the score, settings and rule changes re-run the engine |
-| Integration | `tests/integration` | Resolvers reject invalid input; adapters paginate and map 401/403/429/500/timeout to honest states; duplicate Jira issue prevention; confirmation required; live data marks unreadable sources and yields UNKNOWN; Rovo action wrappers; Forge LLM provider grounding, injection handling and fallback (all with mocks) |
+| Integration | `tests/integration` | Resolvers reject invalid input; adapters paginate and map 401/403/429/500/timeout to honest states; duplicate Jira issue prevention; confirmation required; unreadable Jira or Confluence yields UNKNOWN; live releases are judged from Jira labels, issue types and links (Jira-native evidence, always INFERRED, never VERIFIED); the sample CSV produces a BLOCKED, a READY and a REVIEW REQUIRED release; Rovo action wrappers; Forge LLM provider grounding, injection handling and fallback (all with mocks) |
 | End-to-end | `tests/e2e` | The complete user story in a real browser |
 
 ## 6. Optional: try it on a real Atlassian site
@@ -98,7 +98,7 @@ npx forge deploy
 npx forge install
 ```
 
-After install, open TrustLens from the Jira apps menu. With real data, every live release currently shows **UNKNOWN** by design, because Bitbucket, CI and security-scan connectors are not implemented. Set the Forge variable `TRUSTLENS_DEMO=true` to serve the labelled demo dataset inside Forge instead.
+After install, open TrustLens from the Jira apps menu. Bitbucket, CI and security-scan connectors are not implemented, so live releases are judged from **Jira labels, issue types and links** (tests, security and approvals are marked INFERRED, never VERIFIED): see [`docs/setup/JIRA_CONVENTIONS.md`](docs/setup/JIRA_CONVENTIONS.md). A project that does not follow those conventions will mostly show MISSING findings. Unreadable Jira or Confluence data gives **UNKNOWN**. To see a BLOCKED, a READY and a REVIEW REQUIRED release from real Jira data, import the sample project in [`docs/setup/JIRA_SAMPLE_PROJECT.md`](docs/setup/JIRA_SAMPLE_PROJECT.md) (fictional sample issues; the expected results were confirmed against a mocked Jira only). Set the Forge variable `TRUSTLENS_DEMO=true` to serve the labelled demo dataset inside Forge instead.
 
 ## 7. Troubleshooting
 

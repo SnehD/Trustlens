@@ -35,7 +35,7 @@ Created by Sneha Dalvi. Scope: the Forge backend (`src/backend`) and manifest. N
 | Rate limits / hung upstreams | 8 s timeout per request, at most 2 retries on HTTP 429 honouring `Retry-After` (capped at 5 s), page and issue caps (10 pages, 300 issues). |
 | Prompt injection via Jira/Confluence text reaching the Rovo agent | Not fully mitigable. Tool outputs are data; the agent prompt tells it to treat them as evidence. Write actions need explicit user confirmation and are limited to creating one Jira issue. |
 | Prompt injection or hallucination via the Forge LLM provider | Not fully mitigable in prose. Controls: minimal evidence package, evidence treated as data, JSON-only output, cited ids validated against real evidence (unknown ids dropped, no valid evidence = rejected), statuses from real evidence, confidence capped at `medium`, deterministic fallback, no model-initiated actions. Mock-tested only. |
-| Secrets in the repo | None. `app.id` is a placeholder. Never commit `FORGE_API_TOKEN`. |
+| Secrets in the repo | None. The app ID is an identifier, not a secret. Never commit `FORGE_API_TOKEN`. |
 
 ## Permissions (least privilege)
 

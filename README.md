@@ -21,9 +21,23 @@ Open release **2026.42** (72/100 High, BLOCKED, 12 findings, CI green), add evid
 
 Demo releases (fictional company "Northstar Digital"): 2026.42 = 72/100 High BLOCKED; 2026.41 = READY (0); 2026.40 = REVIEW REQUIRED (23/100 Moderate).
 
+## Live on Atlassian
 
+TrustLens is deployed with Forge and installed on Jira and Confluence (open it from **Apps, then TrustLens**). It was verified live on a real Jira Cloud site on 18 Dec 2026, using a fictional sample project (`docs/setup/JIRA_SAMPLE_PROJECT.md`: 20 issues plus two Confluence rollback pages). `forge lint` reports no issues.
 
-Tests: 97 Vitest tests (12 unit, 18 UI, 67 integration with mocks, not a real site) plus 4 Playwright e2e. Commands: `npm test`, `npm run test:e2e`, `npm run typecheck`, `npm run lint`, `npm run forge:validate`.
+| Release | Live result |
+|---|---|
+| 2026.42 | BLOCKED, 75/100 (High), 13 findings |
+| 2026.41 | READY, 0/100 (Low) |
+| 2026.40 | REVIEW REQUIRED, 18/100 (Low), 3 findings |
+
+After fixing the evidence in Jira (PAY-7 Done, the Highest-priority issues labelled `tested`), **Reassess** moved 2026.42 from 75 to 61. In live mode, tests, security and approvals are inferred from Jira labels, issue types and links (always labelled INFERRED), and anything unreadable makes the release UNKNOWN. The Rovo agent and the Forge LLM provider are optional extras that need to be enabled on the site.
+
+- Installation link: [add link from the Developer Console]
+- Demo video: [add video link]
+- Screenshots of the live app: [`media/screenshots/live-01-release-blocked.jpg`](media/screenshots/live-01-release-blocked.jpg), [graph](media/screenshots/live-02-evidence-graph.jpg), [ledger](media/screenshots/live-03-confidence-ledger.jpg), [after reassess](media/screenshots/live-04-after-reassess.jpg)
+
+Tests: 117 Vitest tests (12 unit, 18 UI, 87 integration with mocks) plus 4 Playwright e2e, and a live run on a real Jira Cloud site. Commands: `npm test`, `npm run test:e2e`, `npm run typecheck`, `npm run lint`, `npm run forge:validate`.
 
 ## Architecture
 
@@ -51,7 +65,7 @@ tests/           unit, ui, integration (mocks), e2e (Playwright)
 docs/            setup, security, integration notes (VERIFIED / NOT VERIFIED tables)
 media/           demo video sources, narration, screenshots
 submission/      Devpost / Codegeist submission documents
-manifest.yml     Forge manifest (placeholder app.id)
+manifest.yml     Forge manifest (registered app.id)
 ```
 
 ## More

@@ -18,7 +18,7 @@ npm install -g @forge/cli          # or use `npx forge`; verify with: forge --ve
 # 2. log in with an Atlassian API token (create it at id.atlassian.com, choose Forge)
 forge login                        # or set FORGE_EMAIL and FORGE_API_TOKEN for CI
 
-# 3. register the app (replaces the placeholder app.id in manifest.yml)
+# 3. register the app (writes the real app.id into manifest.yml)
 forge register                     # run it ONCE; re-running disconnects the app from earlier storage/variables
 
 # 4. validate
@@ -49,12 +49,12 @@ After changing scopes or modules, `forge deploy` then `forge install --upgrade`.
 
 - Jira: open the app named TrustLens from the apps menu (a Jira global page). In LIVE mode releases are Jira versions of your projects.
 - Demo data inside Forge: `forge variables set TRUSTLENS_DEMO true`, `forge deploy`. Everything is then labelled DEMO. Remove the variable and redeploy for live data.
-- Live data conventions: release scope = issues whose `fixVersion` equals the version name; incidents = issues labelled `incident`; verified runbooks = Confluence pages labelled `rollback-verified`; rollback/runbook pages need `rollback` or `runbook` plus the project name or version name in the title.
+- Live data conventions: release scope = issues whose `fixVersion` equals the version name; incidents = issues labelled `incident`; verified runbooks = Confluence pages labelled `rollback-verified`; rollback/runbook pages need `rollback` or `runbook` in the title (or the label `rollback`) plus the project name or version name in the title. Tests, security and approvals use more labels (`tested`, `security`, `approved`, `release-approval`, `security-review`, `no-code-change`): see [JIRA_CONVENTIONS.md](JIRA_CONVENTIONS.md).
 - Rovo: see `docs/integration/ROVO_AGENT.md`.
 
 ### Expected LIVE behaviour (by design)
 
-Every LIVE release shows status UNKNOWN today, because Bitbucket, CI and security-scan have no verified connector and are recorded in `dataset.unavailable`. This is not a bug: unknown is never shown as safe.
+LIVE releases are judged from **Jira-native evidence**: Bitbucket, CI and security-scan have no connector (recorded in `dataset.notConfigured`), so tests, security and approvals are inferred from Jira labels, issue types and links and marked INFERRED, never VERIFIED. See [JIRA_CONVENTIONS.md](JIRA_CONVENTIONS.md). A project that does not follow those conventions will mostly show MISSING findings and BLOCKED. If Jira or Confluence cannot be read (or the issue list is truncated), the release is UNKNOWN: unknown is never shown as safe. A sample project with a BLOCKED, a READY and a REVIEW REQUIRED release is in [JIRA_SAMPLE_PROJECT.md](JIRA_SAMPLE_PROJECT.md). This behaviour is mock-tested only; it has not been run on a real site.
 
 ### Permissions and entitlements
 
@@ -79,19 +79,19 @@ No external egress, no Bitbucket or Teamwork Graph scopes, no storage scope.
 | `app.runtime.name` allows nodejs20.x, nodejs22.x, nodejs24.x | VERIFIED in docs | https://developer.atlassian.com/platform/forge/manifest-reference/ |
 | Scope names read:jira-work, write:jira-work, search:confluence exist | VERIFIED in the installed `@forge/manifest` 13.9.1 scope lists; `search:confluence` is the classic scope listed for CQL search in the Confluence REST docs | https://developer.atlassian.com/cloud/confluence/rest/v1/api-group-search/ |
 | manifest.yml passes the CLI's schema validation (function key length, module shapes, scopes) | VERIFIED by running the validator offline (`npm run forge:validate`) | local run |
-| `forge lint` | NOT RUN: it requires `forge login` ("Not logged in"). Offline validator above used instead | local run |
-| `app.id` placeholder, `forge register` updates it | VERIFIED in docs | https://developer.atlassian.com/platform/forge/cli-reference/register/ |
+| `forge lint` | VERIFIED: "No issues found" | local run, 18 Dec 2026 |
+| `forge register` writes the real `app.id` into manifest.yml | VERIFIED: registered | https://developer.atlassian.com/platform/forge/cli-reference/register/ |
 | Env vars via `forge variables set` and `process.env` | VERIFIED in docs | https://developer.atlassian.com/platform/forge/environments-and-versions/ |
 | Legacy Jira `/rest/api/3/search` removed; `/rest/api/3/search/jql` with `nextPageToken` is current | PARTLY VERIFIED: Atlassian KB/community statements via search; the REST reference page itself could not be fully read | search results |
 | `@forge/api` has no `storage` export in 8.5.1; `@forge/kvs` is the recommended package | VERIFIED locally (index.d.ts) and in docs | https://developer.atlassian.com/platform/forge/runtime-reference/storage-api/ |
 | Bitbucket from a Jira-installed app | NOT VERIFIED, not implemented. `requestBitbucket` exists; docs address workspace-installed apps | https://developer.atlassian.com/platform/forge/apis-reference/fetch-api-product.requestbitbucket/ |
 | Teamwork Graph API | NOT IMPLEMENTED (Preview; needs scopes and curated queries; no verified query) | https://developer.atlassian.com/platform/forge/call-the-teamwork-graph-api/ |
-| `handler: backend/index.<export>` resolves to `src/backend/index.ts` | NOT VERIFIED (follows Forge's `src/`-relative handler convention; not bundled or deployed here) | none |
-| Backend bundles with the Forge bundler (TypeScript, `../core` imports) | NOT VERIFIED (`forge deploy` not run) | none |
-| Resolver and Rovo action behaviour, adapters, pagination, 401/403/429/500/timeout mapping, idempotent create, confirmation gate, unavailable -> UNKNOWN | UNIT/INTEGRATION TESTED WITH MOCKS only (`tests/integration`, 67 tests, including 9 for the Forge LLM provider with a mocked client) | `npm run test:integration` |
+| `handler: backend/index.<export>` resolves to `src/backend/index.ts` | VERIFIED: deployed and running | local run |
+| Backend bundles with the Forge bundler (TypeScript, `../core` imports) | VERIFIED: `forge deploy` succeeded | local run |
+| Resolver and Rovo action behaviour, adapters, pagination, 401/403/429/500/timeout mapping, idempotent create, confirmation gate, unavailable -> UNKNOWN | UNIT/INTEGRATION TESTED WITH MOCKS only (`tests/integration`, 87 tests, including 9 for the Forge LLM provider with a mocked client, 15 for Jira-native evidence and 4 that check the sample CSV against a mocked Jira) | `npm run test:integration` |
 | `llm` module (key, `model: claude`) passes offline manifest validation | VERIFIED by running the validator offline (`npm run forge:validate`) | local run |
 | `@forge/llm` `chat()` / `list()` usage and the Forge LLM provider's behaviour | MOCK-TESTED / NOT VERIFIED LIVE: Forge LLMs API is Preview; no deployed app, no real model call, no admin approval flow run | https://developer.atlassian.com/platform/forge/runtime-reference/forge-llms-api-reference/ |
-| Local test totals | unit 12, UI 18, integration 67 = 97 passed; Playwright 4 passed; `tsc` and `eslint` clean; `forge:validate` OK | last local runs |
-| Anything against a real Jira/Confluence site (JQL on a real instance, "Task" issue type and "Relates" link existence, issue property API, consent flow) | NOT RUN against a real site | none |
+| Local test totals | unit 12, UI 18, integration 87 = 117 passed; Playwright 4 passed; `tsc` and `eslint` clean; `forge:validate` OK | last local runs |
+| Live Jira reads (JQL, fix versions, labels) and Confluence search (rollback pages) on a real site | VERIFIED live, 18 Dec 2026, PAY sample project | local run |
 | Rovo agent visible and working in Rovo | NOT VERIFIED (defined only) | none |
 | Custom UI renders in Jira | NOT VERIFIED here (frontend owned separately; `dist/frontend` not built by this task) | none |

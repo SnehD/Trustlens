@@ -4,9 +4,10 @@
  * has diminishing returns (no score inflation from many small findings) and is easy to explain.
  */
 import type {
-  Assessment, Confidence, Dataset, Evidence, EvidenceStatus, Finding, FindingDisposition, ReleaseStatus,
+  Assessment, Confidence, Dataset, Evidence, EvidenceStatus, Finding, FindingDisposition, Issue, ReleaseStatus,
   RiskBand, RuleConfig, RuleDefinition, Severity,
 } from "./types";
+import { CONVENTION_NOTE, needsTestEvidence } from "./jiraConventions";
 
 export const SCORE_SCALE_K = 150;
 
@@ -58,6 +59,8 @@ function reviewGap(pr: Dataset["pullRequests"][number]) {
   return pr.reviewers.filter((r) => r.approved).length < pr.requiredApprovals;
 }
 const mergedPrs = (d: Dataset) => d.pullRequests.filter((p) => p.merged);
+/** Jira-native mode: test, approval and "declared no code change" issues are not expected to have a pull request. */
+const expectsPullRequest = (i: Issue) => !i.isSecurity && i.type !== "Epic" && (!i.convention || (i.convention.kind === "change" && !i.convention.noCodeChange));
 const sev = (cond: boolean, a: Severity, b: Severity): Severity => (cond ? a : b);
 
 function mk(f: Omit<Finding, "id"> & { affectedId: string }): Finding {
@@ -74,7 +77,7 @@ export const RULES: RuleDefinition[] = [
     requiredEvidence: ["Jira dev-panel / issue link to a pull request"],
     remediation: "Link the implementing pull request to the Jira issue or confirm no code change was needed.",
     sources: ["jira", "bitbucket"],
-    evaluate: (d) => d.issues.filter((i) => !i.isSecurity && i.type !== "Epic" && i.prIds.length === 0).map((i) => mk({
+    evaluate: (d) => d.issues.filter((i) => expectsPullRequest(i) && i.prIds.length === 0).map((i) => mk({
       ruleId: "R1", ruleName: "Unlinked work", affectedId: i.key,
       title: `${i.key} is marked ${i.status} but has no linked code change`,
       severity: sev(i.critical, "high", "medium"), verification: "MISSING", confidence: "high",
@@ -149,6 +152,19 @@ export const RULES: RuleDefinition[] = [
           }));
         }
       }
+      if (d.jiraNative) {
+        for (const i of d.issues.filter((x) => needsTestEvidence(x) && !x.convention?.tested)) {
+          out.push(mk({
+            ruleId: "R3", ruleName: "Testing gaps", affectedId: i.key, title: `No test evidence for ${i.key} (${i.priority} priority)`,
+            severity: sev(i.critical, "high", "medium"), verification: "MISSING", confidence: "medium",
+            explanation: `${i.key} ("${i.summary}") is ${i.priority} priority, but Jira shows no linked Test issue that is Done and no "tested" label.`,
+            whyItMatters: "High-priority changes without recorded test evidence can reach production untested while the pipeline stays green.",
+            evidenceIds: [EV.regression(i.key), EV.issue(i.key)], affected: [{ kind: "issue", id: i.key }],
+            recommendedAction: `Link a Test issue to ${i.key} and move it to Done, or add the label "tested" once testing is complete.`,
+            owner: i.assignee ?? "Developer", sources: ["jira"], trigger: `${i.key}: label tested = false, linked Done Test issues = 0`,
+          }));
+        }
+      }
       return out;
     },
   },
@@ -168,10 +184,11 @@ export const RULES: RuleDefinition[] = [
           explanation: `${f.id} is open on ${f.issueKey}${f.reviewComplete ? "" : " and its security review is not complete"}.`,
           whyItMatters: "Shipping with an unresolved security finding exposes users and may breach policy.",
           evidenceIds: [EV.sec(f.id), EV.issue(f.issueKey)], affected: [{ kind: "issue", id: f.issueKey }],
-          recommendedAction: `Fix ${f.id} (${f.title}) and mark the finding resolved.`, owner: "Security team", sources: ["security-scan", "jira"], trigger: `${f.id}.status = open`,
+          recommendedAction: `Fix ${f.id} (${f.title}) and mark the finding resolved.`, owner: "Security team", sources: d.jiraNative ? ["jira"] : ["security-scan", "jira"], trigger: `${f.id}.status = open`,
         }));
       }
-      for (const i of d.issues.filter((x) => x.isSecurity && x.status !== "Done")) {
+      // Jira-native mode already reports each security-labelled issue as a finding above; do not count it twice.
+      for (const i of d.issues.filter((x) => x.isSecurity && x.status !== "Done" && !(d.jiraNative && d.securityFindings.some((f) => f.issueKey === x.key)))) {
         out.push(mk({
           ruleId: "R4", ruleName: "Security findings", affectedId: i.key, title: `Security review ${i.key} is not complete`,
           severity: i.critical ? "high" : "medium", verification: "MISSING", confidence: "high",
@@ -327,8 +344,13 @@ export function buildEvidence(d: Dataset, cfg: RuleConfig = DEFAULT_CONFIG): Evi
   const demoNote = d.dataSource === "DEMO" ? " (demo record)" : "";
   for (const i of d.issues) {
     add({ id: EV.issue(i.key), type: "jira-issue", title: `${i.key} ${i.summary}`, source: "jira", timestamp: i.updated, status: "VERIFIED", related: [...i.prIds.map(EV.pr)], summary: `${i.type}, ${i.priority} priority, ${i.status}${demoNote}`, confidence: "high" });
-    if (!i.isSecurity && i.type !== "Epic") {
-      add({ id: EV.link(i.key), type: "pull-request", title: i.prIds.length ? `${i.key} linked to ${i.prIds.join(", ")}` : `No pull request linked to ${i.key}`, source: "jira", timestamp: i.updated, status: i.prIds.length ? "VERIFIED" : "MISSING", related: [EV.issue(i.key), ...i.prIds.map(EV.pr)], summary: i.prIds.length ? "Issue is traceable to code." : "Expected a linked pull request but found none.", confidence: "high", essential: true });
+    if (expectsPullRequest(i) || (i.convention?.kind === "change" && i.convention.noCodeChange && !i.isSecurity && i.type !== "Epic")) {
+      const declared = !i.prIds.length && i.convention?.noCodeChange === true;
+      add({ id: EV.link(i.key), type: "pull-request", title: i.prIds.length ? `${i.key} linked to ${i.prIds.join(", ")}` : declared ? `${i.key} declared as having no code change` : `No pull request linked to ${i.key}`, source: "jira", timestamp: i.updated, status: i.prIds.length ? "VERIFIED" : declared ? "INFERRED" : "MISSING", related: [EV.issue(i.key), ...i.prIds.map(EV.pr)], summary: i.prIds.length ? "Issue is traceable to code." : declared ? `Label "no-code-change" declares that there is nothing to link. ${CONVENTION_NOTE}` : "Expected a linked pull request but found none.", confidence: declared ? "medium" : "high", essential: true });
+    }
+    if (d.jiraNative && i.convention?.kind === "change" && (needsTestEvidence(i) || i.convention.tested) && !i.isSecurity && i.type !== "Epic") {
+      const tested = i.convention.tested;
+      add({ id: EV.regression(i.key), type: "test-result", title: `Test evidence for ${i.key}`, source: "jira", timestamp: i.updated, status: tested ? "INFERRED" : "MISSING", related: [EV.issue(i.key)], summary: tested ? `Marked tested in Jira (label "tested" or a linked Done Test issue). ${CONVENTION_NOTE}` : "No linked Done Test issue and no \"tested\" label.", confidence: tested ? "medium" : "high", essential: needsTestEvidence(i) });
     }
   }
   for (const p of d.pullRequests) {
@@ -349,9 +371,13 @@ export function buildEvidence(d: Dataset, cfg: RuleConfig = DEFAULT_CONFIG): Evi
   for (const b of d.builds) add({ id: EV.build(b.id), type: "build", title: `${b.pipeline} (${b.id})`, source: "ci", timestamp: b.finished, status: b.status === "passed" ? "VERIFIED" : "FAILED", related: b.prIds.map(EV.pr), summary: `Pipeline ${b.status}. A passing pipeline alone is not release evidence${demoNote}`, confidence: "high" });
   for (const t of d.tests) add({ id: EV.test(t.id), type: "test-result", title: `${t.title} (${t.kind})`, source: "ci", timestamp: t.finished, status: t.status === "passed" ? "VERIFIED" : "FAILED", related: t.prIds.map(EV.pr), summary: `${t.kind} test ${t.status}`, confidence: "high" });
   for (const f of d.securityFindings) {
+    if (d.jiraNative) {
+      add({ id: EV.sec(f.id), type: "security-finding", title: `${f.id} ${f.title}`, source: "jira", timestamp: f.updated, status: f.status === "open" ? "FAILED" : "INFERRED", related: [EV.issue(f.issueKey)], summary: `${f.severity} severity, ${f.status === "open" ? "open (Jira status is not Done)" : "resolved (Jira status is Done)"}. ${CONVENTION_NOTE}`, confidence: "medium", essential: true });
+      continue;
+    }
     add({ id: EV.sec(f.id), type: "security-finding", title: `${f.id} ${f.title}`, source: "security-scan", timestamp: f.updated, status: f.status === "open" ? "FAILED" : "VERIFIED", related: [EV.issue(f.issueKey)], summary: `${f.severity} severity, ${f.status}${demoNote}`, confidence: "high", essential: true });
   }
-  for (const i of d.issues.filter((x) => x.isSecurity)) {
+  for (const i of d.issues.filter((x) => x.isSecurity && !d.jiraNative)) {
     add({ id: EV.secReview(i.key), type: "approval", title: `Security review ${i.key}`, source: "jira", timestamp: i.updated, status: i.status === "Done" ? "VERIFIED" : "MISSING", related: [EV.issue(i.key)], summary: `Review is ${i.status}`, confidence: "high", essential: true });
   }
   for (const inc of d.incidents) {
@@ -363,7 +389,13 @@ export function buildEvidence(d: Dataset, cfg: RuleConfig = DEFAULT_CONFIG): Evi
     add({ id: EV.rollback(d.release.service), type: "rollback-plan", title: `Rollback plan for ${d.release.service}`, source: "confluence", status: "MISSING", related: [], summary: "No rollback procedure was found.", confidence: "high", essential: true });
   }
   for (const dep of d.dependencies) add({ id: EV.dep(dep.id), type: "dependency", title: dep.name, source: "jira", timestamp: dep.updated, status: dep.status === "ready" ? "VERIFIED" : dep.status === "blocked" ? "FAILED" : "UNAVAILABLE", related: dep.issueKey ? [EV.issue(dep.issueKey)] : [], summary: `Owner ${dep.ownerTeam}; ${dep.status}`, confidence: "medium", essential: true });
-  for (const a of d.approvals) add({ id: EV.approval(a.id), type: "approval", title: `${a.role} approval`, source: "jira", timestamp: a.updated, status: a.approved ? "VERIFIED" : "MISSING", related: [], summary: a.approved ? `Approved by ${a.by}` : "Not yet approved", confidence: "high", essential: true });
+  for (const a of d.approvals) {
+    if (d.jiraNative) {
+      add({ id: EV.approval(a.id), type: "approval", title: `${a.role} approval`, source: "jira", timestamp: a.updated, status: a.approved ? "INFERRED" : "MISSING", related: a.id === "release-approval" ? [] : [EV.issue(a.id)], summary: a.approved ? `Marked approved in Jira (label "approved" or status Done on an approval issue). ${CONVENTION_NOTE}` : a.id === "release-approval" ? "No approval issue (type Approval, or label release-approval) was found in this release." : "The approval issue is not marked approved in Jira.", confidence: a.approved ? "medium" : "high", essential: true });
+      continue;
+    }
+    add({ id: EV.approval(a.id), type: "approval", title: `${a.role} approval`, source: "jira", timestamp: a.updated, status: a.approved ? "VERIFIED" : "MISSING", related: [], summary: a.approved ? `Approved by ${a.by}` : "Not yet approved", confidence: "high", essential: true });
+  }
   if (d.teamwork) add({ id: EV.teamwork(d.teamwork.project), type: "documentation", title: `Teamwork Graph context for ${d.teamwork.project} (${d.teamwork.dataSource})`, source: "teamwork-graph", status: "INFERRED", related: [], summary: `${d.teamwork.dataSource === "DEMO" ? "DEMO DATA. " : ""}Owner ${d.teamwork.ownerTeam}; depends on ${d.teamwork.dependsOnProjects.join(", ") || "nothing"}; unresolved decisions: ${d.teamwork.decisions.filter((x) => x.status === "unresolved").map((x) => x.title).join(", ") || "none"}`, confidence: "low" });
   return ev;
 }
@@ -378,13 +410,19 @@ export function scoreRisk(findings: Finding[], cfg: RuleConfig = DEFAULT_CONFIG)
   return { score, breakdown: breakdown.map((b) => ({ ...b, contribution: sum ? Math.round((b.weight / sum) * score * 10) / 10 : 0 })) };
 }
 
-export function readiness(d: Dataset, active: Finding[], coveragePercent: number): { status: ReleaseStatus; reasons: string[] } {
+export function readiness(
+  d: Dataset, active: Finding[], coveragePercent: number, jira?: { coveredPercent: number; verified: number; inferred: number },
+): { status: ReleaseStatus; reasons: string[] } {
   if (d.unavailable?.length) return { status: "UNKNOWN", reasons: [`Cannot read: ${d.unavailable.join(", ")}. Unknown is never treated as safe.`] };
   if (!d.issues.length) return { status: "UNKNOWN", reasons: ["No release scope data available. Unknown is never treated as safe."] };
   const blockers = active.filter((f) => f.severity === "critical" || f.severity === "high");
   if (blockers.length) return { status: "BLOCKED", reasons: blockers.map((f) => f.title) };
   const rest = active.map((f) => f.title);
   if (rest.length) return { status: "REVIEW_REQUIRED", reasons: rest };
+  if (jira) {
+    if (jira.coveredPercent < 100) return { status: "REVIEW_REQUIRED", reasons: [`Evidence coverage is ${jira.coveredPercent}% (${jira.verified} verified, ${jira.inferred} inferred from Jira), not 100%.`] };
+    return { status: "READY", reasons: [`All essential evidence is present: ${jira.verified} verified and ${jira.inferred} inferred from Jira labels, links and statuses. No active findings remain.`] };
+  }
   if (coveragePercent < 100) return { status: "REVIEW_REQUIRED", reasons: [`Evidence coverage is ${coveragePercent}%, not 100%.`] };
   return { status: "READY", reasons: ["All essential evidence is verified and no active findings remain."] };
 }
@@ -397,10 +435,14 @@ export function assess(d: Dataset, cfg: RuleConfig = DEFAULT_CONFIG, disposition
   const verified = essential.filter((e) => e.status === "VERIFIED").length;
   const percent = essential.length ? Math.round((verified / essential.length) * 100) : 0;
   const { score, breakdown } = scoreRisk(active, cfg);
-  const { status, reasons } = readiness(d, active, percent);
+  // Jira-native mode: essential records inferred from Jira labels/links count as "present" for readiness, but never as VERIFIED.
+  const inferred = d.jiraNative ? essential.filter((e) => e.status === "INFERRED" && e.source === "jira").length : 0;
+  const coveredPercent = essential.length ? Math.round(((verified + inferred) / essential.length) * 100) : 0;
+  const { status, reasons } = readiness(d, active, percent, d.jiraNative ? { coveredPercent, verified, inferred } : undefined);
   return {
     releaseId: d.release.id, dataSource: d.dataSource, assessedAt: d.now, riskScore: score, riskBand: bandOf(score), status, statusReasons: reasons,
-    findings, activeFindings: active, evidence, coverage: { verified, essential: essential.length, percent }, scoreBreakdown: breakdown,
+    findings, activeFindings: active, evidence,
+    coverage: { verified, essential: essential.length, percent, ...(d.jiraNative ? { inferred, coveredPercent } : {}) }, scoreBreakdown: breakdown,
   };
 }
 

@@ -12,7 +12,7 @@
  * Nothing is fabricated: fields Jira does not provide stay empty/undefined.
  */
 import { asUser, route } from "@forge/api";
-import type { Incident, Issue, RemediationItem } from "../../../core";
+import type { Incident, Issue, IssueConvention, RemediationItem } from "../../../core";
 import { jqlString, validateProjectKey } from "../../security/validate";
 import { AdapterError, callWithPolicy, readJson, type HttpLike } from "../common";
 
@@ -116,12 +116,32 @@ export function mapIssue(raw: RawIssue, prIds: string[] = []): Issue {
   const priority = PRIORITIES[String(f.priority?.name ?? "").toLowerCase()] ?? "Medium";
   const blockedBy: string[] = [];
   for (const l of f.issuelinks ?? []) if (l.inwardIssue && String(l.type?.inward ?? "").toLowerCase() === "is blocked by") blockedBy.push(String(l.inwardIssue.key));
+  const status = statusOf(f.status?.statusCategory?.key);
   return {
-    key: raw.key, summary: String(f.summary ?? ""), type, status: statusOf(f.status?.statusCategory?.key), priority,
+    key: raw.key, summary: String(f.summary ?? ""), type, status, priority,
     assignee: f.assignee?.displayName, critical: priority === "Highest" || labels.includes("critical"),
     isSecurity: type === "Security" || labels.includes("security"), component: String(f.components?.[0]?.name ?? "unspecified"),
     updated: String(f.updated ?? f.created ?? ""), epicKey: f.parent?.fields?.issuetype?.name === "Epic" ? String(f.parent.key) : undefined,
-    blockedBy, prIds,
+    blockedBy, prIds, convention: mapConvention(f, labels, typeName, status),
+  };
+}
+
+/**
+ * TrustLens conventions (docs/setup/JIRA_CONVENTIONS.md). Read from labels, the issue type name and linked issues
+ * only; the linked issue's type and status come with the issue-link fields in the search response.
+ */
+function mapConvention(f: any, labels: string[], typeName: string, status: Issue["status"]): IssueConvention {
+  const securityReview = labels.includes("security-review");
+  const kind: IssueConvention["kind"] = typeName.toLowerCase() === "test" ? "test"
+    : typeName.toLowerCase() === "approval" || labels.includes("release-approval") || securityReview ? "approval" : "change";
+  const linkedDoneTest = (f.issuelinks ?? []).some((l: any) => {
+    const other = l?.inwardIssue ?? l?.outwardIssue;
+    return String(other?.fields?.issuetype?.name ?? "").toLowerCase() === "test" && other?.fields?.status?.statusCategory?.key === "done";
+  });
+  return {
+    kind, securityReview, noCodeChange: labels.includes("no-code-change"),
+    tested: labels.includes("tested") || linkedDoneTest,
+    approved: labels.includes("approved") || (kind === "approval" && status === "Done"),
   };
 }
 

@@ -18,7 +18,7 @@ A green pipeline only proves the checks you configured passed. It can't see the 
 
 **Principles.** Unknown is never safe. Score and verdict are separate. Every claim carries an evidence id. A human decides; TrustLens never deploys.
 
-**Where it stands, honestly.** The full experience works in demo mode on fictional data, backed by 101 automated tests (97 Vitest plus 4 Playwright). The Forge backend for live Jira and Confluence reads is implemented and mock-tested, but has not been deployed to or run on a real Atlassian site. The Rovo agent is defined, not verified. An optional Forge LLM provider (Atlassian-hosted model, Preview API) that only phrases validated answers is written and mock-tested, not verified against the real service. Bitbucket, CI and scanner connectors and live Teamwork Graph data are not built, so live releases show UNKNOWN today by design.
+**Where it stands.** The full experience works in demo mode on fictional data, backed by 121 automated tests (117 Vitest plus 4 Playwright). TrustLens is deployed with Forge and installed on Jira and Confluence, and it was verified live on 18 Dec 2026: on a sample Jira project it scored 2026.42 BLOCKED (75/100), 2026.41 READY (0) and 2026.40 REVIEW REQUIRED (18/100), and fixing the evidence in Jira moved 2026.42 from 75 to 61. In live mode tests, security and approvals are inferred from Jira labels, issue types and links (marked INFERRED), and anything unreadable is UNKNOWN. The Rovo agent and an Atlassian-hosted-model phrasing provider are optional extras.
 
 **What's next.** Deploy and verify on a real site, verify the Rovo agent and the Forge LLM provider, build the connectors, evaluate Teamwork Graph, add durable audit storage.
 

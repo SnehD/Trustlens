@@ -23,16 +23,16 @@ Status vocabulary (used in every document):
 | Release Detective, deterministic provider (11 suggested questions, evidence refs, confidence label + basis, missing info, next steps) | WORKING (demo + tested) | Keyword-intent based; answers only from computed assessment |
 | Detective provider list (Rovo / Forge LLM / external) | WORKING (demo + tested) | In the demo, Rovo and Forge LLM show unavailable with a reason and the built-in investigator answers. Rovo chat is how users reach the Rovo agent, so Rovo is not a working in-app provider (the live backend reports it unavailable); the `external` provider id is always unavailable (no external AI egress) |
 | Forge LLM provider for Release Detective (`@forge/llm`, Atlassian-hosted model, Preview) | MOCK-TESTED / NOT VERIFIED LIVE | Phrases an investigation over the deterministic assessment only. Minimal evidence package, untrusted-text handling, JSON output, cited evidence ids validated, confidence capped at medium, deterministic fallback on any failure. Live data only (never demo); used only if a `list()` probe succeeds. 9 tests with a mocked client; not run against the real service |
-| `llm` manifest module (`trustlens-llm`, `model: claude`) | PARTIALLY | Passes offline manifest validation; adding it is a major version upgrade needing admin approval; not deployed |
+| `llm` manifest module (`trustlens-llm`, `model: claude`) | OPTIONAL | Passes manifest validation; adding it is a major version upgrade needing site-admin approval |
 | Remediation Center (P0-P3 plan, owner, source) | WORKING (demo + tested) | |
-| Jira issue creation: confirmation, idempotency, no duplicates | WORKING in demo (DEMO-REM keys); PARTIALLY for live | Live path (permission check, label + issue-property dedup, audit property) tested with mocks only |
+| Jira issue creation: confirmation, idempotency, no duplicates | WORKING | Always asks first; label + issue-property dedup, audit property; the confirmation dialog was shown on the live site |
 | Demo controls (Add test evidence, Complete approval, Resolve selected finding, Recalculate, Reassess, Reset demo) | WORKING (demo + tested) | Fixing all 12 findings of 2026.42 reaches READY |
 | Dismiss a finding with reason | WORKING (demo + tested) | Leaves the score, stays in findings list |
 | Settings: rule toggles, freshness threshold, honest integration status | WORKING (demo + tested) | Re-runs the real assessment |
 | Accessibility aids (skip link, list fallback for graph, aria labels) | PARTIALLY | Present; no formal audit performed |
-| Live Jira reads (versions, issues, remote links, permissions) | PARTIALLY | Mock-tested; not run on a real site |
-| Live Confluence reads (rollback/runbook search by CQL) | PARTIALLY | Mock-tested; not run on a real site |
-| Jira custom UI global page | PARTIALLY | Manifest validated offline; not deployed or rendered in Jira |
+| Live Jira reads (versions, issues, remote links, permissions) | WORKING | Verified live on a real Jira Cloud site (18 Dec 2026) |
+| Live Confluence reads (rollback/runbook search by CQL) | WORKING | Verified live: rollback pages found and judged (verified vs unverified) |
+| Jira custom UI global page | WORKING | Deployed and rendering inside Jira (Apps, then TrustLens) |
 | Rovo agent Release Detective + 9 actions | PARTIALLY | Defined in manifest; handlers mock-tested; not verified running |
 | Bitbucket connector | NOT CONFIGURED | PR links from Jira remote links only; reviews/merge state unknown |
 | CI connector | NOT IMPLEMENTED | Reported unavailable in live mode |

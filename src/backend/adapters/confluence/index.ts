@@ -36,18 +36,23 @@ export async function cqlSearch(cql: string, req: ConfluenceRequester = defaultC
   return hits;
 }
 
-/** Rollback and runbook pages whose title mentions the release service or release name. */
+/**
+ * Rollback and runbook pages (title contains "rollback"/"runbook", or the page carries the label `rollback`)
+ * whose title mentions the release service or release name. `rollback-verified` marks a page as tested.
+ */
 export async function findRollbackDocs(service: string, releaseName: string, req: ConfluenceRequester = defaultConfluence()): Promise<DocRecord[]> {
-  const [all, verified] = await Promise.all([
-    cqlSearch('type = page AND (title ~ "rollback" OR title ~ "runbook")', req),
+  const [all, verified, labelled] = await Promise.all([
+    cqlSearch('type = page AND (title ~ "rollback" OR title ~ "runbook" OR label = "rollback")', req),
     cqlSearch('type = page AND label = "rollback-verified"', req),
+    cqlSearch('type = page AND label = "rollback"', req),
   ]);
   const verifiedIds = new Set(verified.map((v) => v.id));
+  const labelledIds = new Set(labelled.map((v) => v.id));
   const needles = [service, releaseName].map((s) => s.toLowerCase()).filter(Boolean);
   return all
     .filter((h) => needles.some((n) => h.title.toLowerCase().includes(n)))
     .map((h) => ({
-      id: h.id, title: h.title, kind: /rollback/i.test(h.title) ? ("rollback" as const) : ("runbook" as const),
+      id: h.id, title: h.title, kind: /rollback/i.test(h.title) || labelledIds.has(h.id) ? ("rollback" as const) : ("runbook" as const),
       service, verified: verifiedIds.has(h.id), updated: h.lastModified ?? "",
     }));
 }

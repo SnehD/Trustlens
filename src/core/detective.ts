@@ -65,7 +65,8 @@ function fromFindings(question: string, ctx: DetectiveContext, fs: Finding[], di
     question, provider: "deterministic", providerNote: "", directAnswer: direct, summary,
     findings: sorted.map((f) => ({ text: `${f.title}. ${f.explanation}`, evidenceIds: f.evidenceIds, status: f.verification })),
     evidenceRefs, confidence: confidenceFor(evidenceRefs.map((e) => e.status), hasMissing),
-    missingInfo: [...extraMissing, ...(ctx.dataset.dataSource === "DEMO" ? ["This is DEMO data. No live Jira or Bitbucket records were read."] : [])],
+    missingInfo: [...extraMissing, ...(ctx.dataset.dataSource === "DEMO" ? ["This is DEMO data. No live Jira or Bitbucket records were read."] : []),
+      ...(ctx.dataset.jiraNative ? ["Tests, security and approvals are inferred from Jira labels, issue types and links; no CI, scanner or Bitbucket was read."] : [])],
     actions: plan.map((p) => `${p.priority}: ${p.action} (owner: ${p.owner})`),
   };
 }
@@ -85,7 +86,9 @@ export const deterministicProvider: DetectiveProvider = {
           `${active.length} active finding(s). ${a.statusReasons.slice(0, 3).join("; ")}.`);
       }
       case "ready": {
-        const verdict = a.status === "READY" ? `Evidence supports readiness: all essential evidence is verified (${a.coverage.percent}% coverage). A human must still make the deployment decision.`
+        const verdict = a.status === "READY" ? (d.jiraNative
+            ? `Evidence supports readiness: all essential evidence is present (${a.coverage.verified} verified, ${a.coverage.inferred ?? 0} inferred from Jira labels, links and statuses). A human must still make the deployment decision.`
+            : `Evidence supports readiness: all essential evidence is verified (${a.coverage.percent}% coverage). A human must still make the deployment decision.`)
           : a.status === "UNKNOWN" ? "I cannot tell. Required data is unavailable, and unknown is never treated as safe."
           : `I would not recommend deploying yet. Status is ${a.status.replace("_", " ")}.`;
         return fromFindings(question, ctx, a.status === "READY" ? [] : active, verdict, `Risk ${a.riskScore}/100 (${a.riskBand}); coverage ${a.coverage.percent}%. TrustLens never deploys, it only informs the decision.`);

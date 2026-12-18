@@ -46,7 +46,7 @@ export function Ledger() {
           <span className="kpi-label">Evidence coverage</span>
           <span className="kpi-num num" data-testid="ledger-coverage">{l.coveragePercent}%</span>
           <MiniBar value={l.coveragePercent} tone="teal" label={`Coverage ${l.coveragePercent} percent`} />
-          <span className="muted small">{bundle.assessment.coverage.verified} of {bundle.assessment.coverage.essential} essential records verified. {l.total} records in total.</span>
+          <span className="muted small">{bundle.assessment.coverage.verified} of {bundle.assessment.coverage.essential} essential records verified{bundle.assessment.coverage.inferred ? `, ${bundle.assessment.coverage.inferred} more inferred from Jira labels and links` : ""}. {l.total} records in total.</span>
           <h3>Data sources</h3>
           <ul className="plain sources" data-testid="ledger-sources">{l.sources.map((x) => <li key={x.source} className="row between"><span className="chip src">{x.source}</span><span className="num">{x.count}</span></li>)}</ul>
         </div>

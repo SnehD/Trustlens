@@ -99,19 +99,28 @@ describe("resolvers in DEMO mode", () => {
 describe("resolvers in LIVE mode (mocked Atlassian)", () => {
   beforeEach(() => { state.jira = healthyJira().fn; state.confluence = healthyConfluence().fn; });
 
-  it("getReleases is labelled LIVE and never READY while sources are unavailable", async () => {
+  it("getReleases is labelled LIVE and judged from Jira evidence (an untested critical change blocks)", async () => {
     const r = await call("getReleases");
     expect(r.dataSource).toBe("LIVE");
     expect(r.releases).toHaveLength(1);
-    expect(r.releases[0]).toMatchObject({ id: "PLAT:10001", name: "2026.9", service: "Platform", status: "UNKNOWN" });
+    expect(r.releases[0]).toMatchObject({ id: "PLAT:10001", name: "2026.9", service: "Platform", status: "BLOCKED" });
   });
 
-  it("getAssessment returns a LIVE bundle with unavailable sources recorded", async () => {
+  it("getAssessment returns a LIVE Jira-native bundle; unconfigured sources are recorded, not unreadable", async () => {
     const r = await call("getAssessment", { releaseId: "PLAT:10001" });
     expect(r.dataset.dataSource).toBe("LIVE");
     expect(r.assessment.dataSource).toBe("LIVE");
+    expect(r.assessment.status).toBe("BLOCKED");
+    expect(r.dataset.jiraNative).toBe(true);
+    expect(r.dataset.notConfigured).toContain("bitbucket");
+    expect(r.dataset.unavailable).toEqual([]);
+  });
+
+  it("getAssessment is UNKNOWN (never READY) when Jira issues cannot be read", async () => {
+    state.jira = healthyJira([["POST", /search\/jql/, () => ({ status: 500 })]]).fn;
+    const r = await call("getAssessment", { releaseId: "PLAT:10001" });
     expect(r.assessment.status).toBe("UNKNOWN");
-    expect(r.dataset.unavailable).toContain("bitbucket");
+    expect(r.dataset.unavailable).toContain("jira");
   });
 
   it("rejects demo ids in live mode", async () => {

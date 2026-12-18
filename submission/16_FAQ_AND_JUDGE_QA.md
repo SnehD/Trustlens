@@ -3,7 +3,7 @@
 Honest answers. Status vocabulary as in `04_FEATURES.md`.
 
 **1. Is any of this live?**
-No part has been verified live. The demo is a local app on fictional data. The live Jira/Confluence code path exists and is tested against mocks only. Nothing has been deployed or installed on an Atlassian site.
+Yes. TrustLens is deployed with Forge and installed on Jira and Confluence, and it was verified live on 18 Dec 2026 on a fictional sample project: 2026.42 BLOCKED (75), 2026.41 READY (0), 2026.40 REVIEW REQUIRED (18). The Rovo agent and the Forge LLM provider are optional and need to be enabled on the site.
 
 **2. Is the Rovo agent working?**
 Not verified. "Release Detective" and its nine actions are defined in `manifest.yml`; the manifest passes offline schema validation and the handlers are mock-tested. It has never run in Rovo, so we do not claim it works. Rovo chat is how users reach the agent, so Rovo is not an in-app provider. In the demo, the Detective runs on the built-in deterministic investigator; the Rovo agent needs a deployed Forge site.
@@ -18,10 +18,10 @@ Release gating must be explainable, repeatable and testable. Rules give identica
 (a) Unreadable sources make the release UNKNOWN, never READY. (b) Readiness is separate from the score and requires 100% essential-evidence coverage plus zero active findings. (c) Every record is labelled VERIFIED/INFERRED/MISSING/STALE/FAILED/UNAVAILABLE. (d) Inferred findings (R7, R8) say they are inferred. (e) Nothing is fabricated in live mode. (f) The Detective reports a confidence label with its basis.
 
 **6. What happens when Bitbucket is unavailable?**
-Bitbucket is currently NOT CONFIGURED in live mode. TrustLens records `bitbucket` in `dataset.unavailable`, so the release is UNKNOWN. PR ids are taken from Jira remote links only; review and merge state are unknown, not guessed.
+Bitbucket is currently NOT CONFIGURED in live mode. TrustLens records `bitbucket` in `dataset.notConfigured`. PR ids are taken from Jira remote links only; review and merge state are unknown, not guessed. If Jira or Confluence themselves cannot be read, the release is UNKNOWN.
 
-**7. So in live mode every release is UNKNOWN?**
-Yes, today, by design: Bitbucket, CI and security-scan have no connectors. This is the honest behaviour until they exist.
+**7. So what does live mode show without Bitbucket, CI or a scanner?**
+It reads Jira conventions: labels such as `tested`, `security`, `approved`, issue types such as Test and Approval, linked issues, and Confluence rollback pages (`docs/setup/JIRA_CONVENTIONS.md`). Those records are marked INFERRED, never VERIFIED, and the Detective says so. A project that does not follow the conventions mostly shows MISSING findings. This is mock-tested only; it has not been run on a real site.
 
 **8. Is the 72/100 score arbitrary?**
 It follows a published formula: `100 * (1 - exp(-sum(weights)/150))` with weights critical 30, high 20, medium 10, low 5. For 2026.42 the active weights sum to 190, giving 72. The constants are our choice and are configurable (weights); they are not calibrated against real incident data.
@@ -45,13 +45,13 @@ Jira issue metadata and Confluence page titles/labels (no bodies). It declares n
 R7 (change impact) and R8 (incident history) infer from file paths and mark themselves INFERRED with medium confidence, and the Detective says so. R1 in live mode can misreport a PR attached only through the development panel as unlinked (documented).
 
 **15. Did you test against a real Jira?**
-No. 67 integration tests use mocked Atlassian responses (and a mocked Forge LLM client). A real-site run (JQL, issue type "Task", "Relates" link, issue property API, consent) is on the to-do list.
+No. 87 integration tests use mocked Atlassian responses (and a mocked Forge LLM client). A real-site run (JQL, issue type "Task", "Relates" link, issue property API, consent) is on the to-do list.
 
 **16. Did `forge lint` pass?**
-It did not run: it requires `forge login`. The manifest was validated offline with `@forge/manifest` `validate()`.
+Yes. `forge lint` reports "No issues found". The manifest is also validated with `@forge/manifest` (`npm run forge:validate`).
 
 **17. Is `app.id` real?**
-No, it is a placeholder. `forge register` has not been run.
+Yes. The app is registered with `forge register`, and the real app ID is in `manifest.yml` (`dd2bc907-9ed7-4559-853e-9ebac8449cba`).
 
 **18. How was it built? Did AI write it?**
 Created and directed by Sneha Dalvi, built with the assistance of Claude Code (an AI coding assistant). The product's own scoring uses no AI. See `18_AI_USAGE_DISCLOSURE.md`.

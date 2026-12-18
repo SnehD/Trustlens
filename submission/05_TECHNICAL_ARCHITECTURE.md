@@ -18,7 +18,7 @@ flowchart LR
     DS[demoService - in-browser]
     FS[forgeService - @forge/bridge invoke]
   end
-  subgraph Forge["Forge backend (src/backend) - not deployed in this submission"]
+  subgraph Forge["Forge backend (src/backend)"]
     RES[resolver handler]
     ROVO[9 Rovo action handlers]
     SVC[service.ts]
@@ -43,7 +43,7 @@ flowchart LR
   CA -. CQL search .-> CONF[(Confluence)]
 ```
 
-Solid arrows are implemented code paths. Dotted arrows are calls that exist in code but were **never executed against a real site** (mock-tested only).
+Solid arrows are implemented code paths. Dotted arrows are optional paths (Rovo, Forge LLM, Teamwork Graph) that need to be enabled on the site. The Jira and Confluence paths were verified live on 18 Dec 2026.
 
 ## Data model and flow
 
@@ -58,7 +58,7 @@ Solid arrows are implemented code paths. Dotted arrows are calls that exist in c
 - Weights: critical 30, high 20, medium 10, low 5 (configurable 0-100).
 - `risk = round(100 * (1 - exp(-sum(weights) / 150)))`: monotonic, bounded below 100, diminishing returns.
 - Bands: Low <20, Moderate <40, Elevated <60, High <80, Critical >=80.
-- Readiness order: any unavailable source -> UNKNOWN; no issues -> UNKNOWN; any active critical/high finding -> BLOCKED; any other finding -> REVIEW REQUIRED; coverage <100% -> REVIEW REQUIRED; else READY.
+- Readiness order: any unavailable source -> UNKNOWN; no issues -> UNKNOWN; any active critical/high finding -> BLOCKED; any other finding -> REVIEW REQUIRED; coverage <100% -> REVIEW REQUIRED; else READY. In LIVE (Jira-native) mode, "coverage" counts essential records that are VERIFIED or INFERRED from Jira labels, issue types and links; READY then says how many were inferred.
 - Worked example, 2026.42: weights sum to 190 -> 100*(1-e^(-190/150)) = 72 -> High; blockers exist -> BLOCKED.
 
 ## Mode selection
@@ -74,5 +74,5 @@ The frontend mode is fixed at build time (`VITE_TRUSTLENS_MODE`; default demo, `
 - **Deterministic core**: auditable, testable, no data leaves the function. A model, if used, only phrases the result and is validated against it.
 - **Presentation mode**: `?present=1` hides the DEMO MODE labels (display only, for the recorded video); the normal app always labels demo data.
 - **One core, two hosts**: the same logic runs in the browser demo and in the Forge function, so demo behaviour matches the code the backend would run.
-- **Unknown as a value**: `dataset.unavailable` forces UNKNOWN.
+- **Unknown as a value**: `dataset.unavailable` (an unreadable Jira or Confluence) forces UNKNOWN. Sources with no connector go to `dataset.notConfigured` and are replaced by Jira conventions (`src/core/jiraConventions.ts`, `docs/setup/JIRA_CONVENTIONS.md`), always INFERRED.
 - **No storage dependency**: the write audit is a Jira issue property; the ticket map is derived from Jira (label + property).

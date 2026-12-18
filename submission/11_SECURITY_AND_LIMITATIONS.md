@@ -34,7 +34,7 @@ Scope: the Forge backend (`src/backend`) and manifest. This is **not** a penetra
 | Rate limits / hung upstreams | 8 s timeout, <= 2 retries on 429 with capped `Retry-After`, page and issue caps |
 | Prompt injection via Jira/Confluence text reaching the Rovo agent | **Not fully mitigable.** Outputs are data; the prompt says to treat them as evidence; writes need confirmation and are limited to creating one Jira issue |
 | Prompt injection or hallucination via the Forge LLM provider | **Not fully mitigable in prose.** Minimal package, evidence as data, JSON-only, cited ids validated, statuses from evidence, confidence capped at medium, deterministic fallback, no model-initiated actions. Mock-tested only |
-| Secrets in the repo | None. `app.id` is a placeholder |
+| Secrets in the repo | None. The app ID in `manifest.yml` is an identifier, not a secret |
 
 ## Permissions (least privilege)
 
@@ -43,7 +43,7 @@ Scope: the Forge backend (`src/backend`) and manifest. This is **not** a penetra
 ## Known limitations (consolidated)
 
 1. **Nothing is deployed or verified on a real Atlassian site.** All live-path behaviour is mock-tested.
-2. **Live releases are always UNKNOWN**: Bitbucket, CI and security-scan connectors do not exist.
+2. **No Bitbucket, CI or security-scan connector exists.** Live releases are judged from Jira labels, issue types and links, so tests, security and approvals are only INFERRED (a `tested` label proves nothing about the tests), and projects that do not follow the conventions show MISSING findings. Review state, merge state and CI results are not read at all (rules R2, R7 and R8 stay quiet). Mock-tested only.
 3. Bitbucket is reported NOT CONFIGURED; PR links come only from Jira remote links (`bitbucket.org`, `github.com` pull-request URLs); a PR attached only via the development panel looks unlinked (R1).
 4. The Rovo agent is defined but not verified running; Rovo detection is not possible, so it is always shown NOT CONFIGURED.
 5. Teamwork Graph: not a working live integration; DEMO context only.

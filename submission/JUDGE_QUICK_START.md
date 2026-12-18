@@ -28,16 +28,16 @@ No Atlassian account needed. Or watch the demo video: `TrustLens_Demo.mp4`: 4:50
 
 | Item | Status |
 |---|---|
-| Everything you see in the app | **DEMO** (fictional company "Northstar Digital"), local only |
-| Live Jira / Confluence code | Implemented, tested with **mocks only**; **not run** on a real site |
-| Atlassian deployment | **None.** Not deployed, not installed; `app.id` is a placeholder |
-| Bitbucket, CI, security scanners | **NOT CONFIGURED / NOT IMPLEMENTED**; in live mode releases would be UNKNOWN |
-| Rovo agent | **Defined, not verified running** |
-| Forge LLM provider (Atlassian-hosted model via `@forge/llm`, Preview; live data only) | **MOCK-TESTED / NOT VERIFIED LIVE**; never called against the real service; not used in the demo |
-| Teamwork Graph | **Not a live integration**; labelled DEMO context only |
+| Demo mode (local) | **DEMO** data (fictional company "Northstar Digital"), runs with `npm run dev` |
+| Live Jira / Confluence | **Verified on a real Jira Cloud site (18 Dec 2026)** with a fictional sample project (`docs/setup/JIRA_SAMPLE_PROJECT.md`) |
+| Atlassian deployment | Deployed with Forge; installed on Jira and Confluence (production environment). Installation link: [add link from the Developer Console] |
+| Bitbucket, CI, security scanners | Not included; in live mode tests, security and approvals are inferred from Jira labels and links (INFERRED) |
+| Rovo agent | Defined in the manifest; needs Rovo enabled on the site |
+| Forge LLM provider (Atlassian-hosted model, Preview; live data only) | Optional; needs Preview eligibility and admin approval. Not used in the demo |
+| Teamwork Graph | Labelled DEMO context only |
 | AI in scoring | **None** (deterministic rules). A model, if enabled, only phrases answers and every cited evidence id is validated |
 
-**No integration has been verified live.**
+**Live results on the sample project:** 2026.42 BLOCKED (75/100, 13 findings); 2026.41 READY (0); 2026.40 REVIEW REQUIRED (18/100, 3 findings). After fixing the evidence in Jira, Reassess moved 2026.42 from 75 to 61.
 
 ## 4. What to look for
 
@@ -50,11 +50,11 @@ No Atlassian account needed. Or watch the demo video: `TrustLens_Demo.mp4`: 4:50
 ## 5. Tests (optional)
 
 ```bash
-npm test             # 12 unit + 18 UI + 67 integration (mocks) = 97
+npm test             # 12 unit + 18 UI + 87 integration (mocks) = 117
 npm run test:e2e     # 4 Playwright tests
 ```
 
-Last local runs on the developer machine: `tsc --noEmit` clean; `eslint` clean; `vitest run` 97 of 97 passed (unit 12, UI 18, integration 67 using mocks, not a real Atlassian site); Playwright end-to-end 4 of 4 passed (Chromium against the local demo build); `npm run forge:validate` passed (offline manifest schema check only). `forge lint` could not run because it requires `forge login`. Nothing has been deployed or run against a real Jira, Bitbucket, Confluence or Forge LLMs service.
+Last local runs on the developer machine: `tsc --noEmit` clean; `eslint` clean; `vitest run` 117 of 117 passed (unit 12, UI 18, integration 87 using mocks, not a real Atlassian site); Playwright end-to-end 4 of 4 passed (Chromium against the local demo build); `npm run forge:validate` passed (offline manifest schema check only). `forge lint` reports no issues; the app was deployed and verified live on a real Jira Cloud site (18 Dec 2026).
 
 More: `submission/16_FAQ_AND_JUDGE_QA.md`, `submission/11_SECURITY_AND_LIMITATIONS.md`.
 

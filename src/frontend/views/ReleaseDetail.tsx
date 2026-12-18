@@ -79,7 +79,7 @@ export function ReleaseDetail() {
           {delta && <span className={`delta ${delta.after < delta.before ? "down" : delta.after > delta.before ? "up" : "flat"}`} data-testid="release-score-delta">Last change {delta.before} -&gt; {delta.after}</span>}
         </section>
         <section className="panel status-panel" aria-label="Readiness">
-          <div className="row gap wrap"><StatusBadge status={a.status} testId="status-badge" large /><span className="muted small">Evidence coverage {a.coverage.verified}/{a.coverage.essential} essential items verified ({a.coverage.percent}%)</span></div>
+          <div className="row gap wrap"><StatusBadge status={a.status} testId="status-badge" large /><span className="muted small">Evidence coverage {a.coverage.verified}/{a.coverage.essential} essential items verified ({a.coverage.percent}%){a.coverage.inferred ? `, plus ${a.coverage.inferred} inferred from Jira labels and links` : ""}</span></div>
           <MiniBar value={a.coverage.percent} tone="teal" label={`Coverage ${a.coverage.percent} percent`} />
           <h3>Why this status</h3>
           <ul className="reasons" data-testid="status-reasons">{a.statusReasons.slice(0, 6).map((r, i) => <li key={i}>{r}</li>)}{a.statusReasons.length > 6 && <li className="muted">and {a.statusReasons.length - 6} more in the findings table</li>}</ul>

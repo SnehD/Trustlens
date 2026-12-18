@@ -1,5 +1,6 @@
 export * from "./types";
 export * from "./engine";
+export * from "./jiraConventions";
 export * from "./demoData";
 export * from "./actions";
 export * from "./graph";

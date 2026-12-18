@@ -15,7 +15,7 @@ Created by Sneha Dalvi for Atlassian Codegeist 2026.
 | `06_FORGE_INTEGRATION.md` | Manifest, scopes, endpoints, VERIFIED / NOT VERIFIED |
 | `07_ROVO_AGENT.md` | Release Detective agent (defined, not verified); the Forge LLM provider is in `06` |
 | `08_TEAMWORK_GRAPH.md` | Architecture and honest fallback (not claimed) |
-| `09_SETUP_AND_INSTALLATION.md` | Demo run steps and Forge deploy steps (not done) |
+| `09_SETUP_AND_INSTALLATION.md` | Demo run steps and Forge deploy steps |
 | `10_TESTING_REPORT.md` | Test suites and what they cover |
 | `11_SECURITY_AND_LIMITATIONS.md` | Threat model and limitations |
 | `12_JUDGING_CRITERIA_MAPPING.md` | Evidence and weaknesses per criterion |
@@ -23,7 +23,7 @@ Created by Sneha Dalvi for Atlassian Codegeist 2026.
 | `14_DEMO_VIDEO_SCENE_PLAN.md` | Scene-by-scene screen actions |
 | `15_PROJECT_PITCH.md` | 30-second and 2-minute pitch |
 | `16_FAQ_AND_JUDGE_QA.md` | Hard questions, honest answers |
-| `17_FINAL_SUBMISSION_CHECKLIST.md` | What is done and what is NOT done |
+| `17_FINAL_SUBMISSION_CHECKLIST.md` | What is done, and what is left to fill in |
 | `18_AI_USAGE_DISCLOSURE.md` | How AI was and was not used |
 
 ## What to upload or link on Devpost
@@ -41,11 +41,11 @@ Check the current official rules for required fields and limits; this pack does 
 
 ## Placeholders for the lead to fill
 
-The documents quote the demo video facts (`TrustLens_Demo.mp4`: 4:50 (290 s), 1920x1080, 30 fps, H.264 + AAC, 33.5 MB) and the last local test output (97 Vitest tests = unit 12 + UI 18 + integration 67, plus 4 Playwright; `tsc` and `eslint` clean; `forge:validate` OK) in `01`, `02`, `10`, `12`, `13`, `14`, `17` and `JUDGE_QUICK_START.md`. If the video is re-rendered or the tests change, update those values before publishing. The video was recorded in presentation mode (`?present=1`), which hides the on-screen DEMO MODE labels for the video only; Devpost text must still say the demo data is fictional.
+The documents quote the demo video facts (`TrustLens_Demo.mp4`: 4:50 (290 s), 1920x1080, 30 fps, H.264 + AAC, 33.5 MB) and the last local test output (117 Vitest tests = unit 12 + UI 18 + integration 87, plus 4 Playwright; `tsc` and `eslint` clean; `forge:validate` OK) in `01`, `02`, `10`, `12`, `13`, `14`, `17` and `JUDGE_QUICK_START.md`. If the video is re-rendered or the tests change, update those values before publishing. The video was recorded in presentation mode (`?present=1`), which hides the on-screen DEMO MODE labels for the video only; Devpost text must still say the demo data is fictional.
 
 ## Status in one sentence
 
-Demo mode is complete and tested; nothing has been deployed to or verified on a real Atlassian site; the Rovo agent is defined but unverified; the optional Forge LLM provider is MOCK-TESTED / NOT VERIFIED LIVE; Teamwork Graph is not claimed.
+Demo mode is complete and tested. TrustLens is deployed with Forge, installed on Jira and Confluence, and verified live on a fictional sample project (2026.42 BLOCKED 75, 2026.41 READY 0, 2026.40 REVIEW REQUIRED 18). The Rovo agent and the Forge LLM provider are optional extras.
 
 Atlassian, Jira, Bitbucket, Confluence, Rovo and Forge are trademarks of Atlassian; TrustLens is an independent project.
 

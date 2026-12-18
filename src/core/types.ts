@@ -64,6 +64,25 @@ export interface Issue {
   prIds: string[];
   /** Does the change touch auth / payments / other sensitive scope? */
   sensitiveArea?: string;
+  /** LIVE mode only: facts derived from Jira labels, issue types and links (see docs/setup/JIRA_CONVENTIONS.md). */
+  convention?: IssueConvention;
+}
+
+/**
+ * What a Jira issue means under the TrustLens conventions. Everything here is INFERRED from labels,
+ * issue types and links, never read from a real CI, scanner or review system.
+ */
+export interface IssueConvention {
+  /** change = ordinary work; test = issue type Test; approval = issue type Approval or label release-approval / security-review. */
+  kind: "change" | "test" | "approval";
+  /** Label `tested`, or a linked issue of type Test whose status category is Done. */
+  tested: boolean;
+  /** Label `approved`, or (for kind approval) status Done. */
+  approved: boolean;
+  /** Label `no-code-change`: the creator declares there is no pull request to link. */
+  noCodeChange: boolean;
+  /** Label `security-review`. */
+  securityReview: boolean;
 }
 
 export interface PullRequest {
@@ -172,6 +191,10 @@ export interface Dataset {
   teamwork?: TeamworkContext;
   /** Source systems that could not be read. A release is never READY while essential sources are unavailable. */
   unavailable?: SourceSystem[];
+  /** LIVE mode: tests, security and approvals are inferred from Jira labels, links and statuses (Jira-native evidence). */
+  jiraNative?: boolean;
+  /** Sources with no connector in this app. In Jira-native mode they are replaced by Jira conventions instead of forcing UNKNOWN. */
+  notConfigured?: SourceSystem[];
 }
 
 export interface RuleConfig {
@@ -226,7 +249,11 @@ export interface Assessment {
   /** findings that count toward score (not dismissed with reason) */
   activeFindings: Finding[];
   evidence: Evidence[];
-  coverage: { verified: number; essential: number; percent: number };
+  /**
+   * `percent` is always the share of essential records that are VERIFIED. In Jira-native mode `inferred`
+   * counts essential Jira-derived records marked INFERRED, and `coveredPercent` is (verified + inferred) / essential.
+   */
+  coverage: { verified: number; essential: number; percent: number; inferred?: number; coveredPercent?: number };
   scoreBreakdown: { findingId: string; weight: number; contribution: number }[];
 }
 

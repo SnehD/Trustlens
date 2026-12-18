@@ -35,7 +35,7 @@ Files: `src/backend/adapters/forge-llm/index.ts` (provider, probe, validation) a
 - Status: written and tested with a **mocked** LLM client only (9 tests in `tests/integration/forge-llm.test.ts`). **Not verified against the real Forge LLMs service**: that needs `forge login`, `forge deploy`, `forge install` and eligibility for the Preview API.
 - Rovo is unchanged: the Release Detective Rovo agent and its 9 actions wrap the same service layer. Rovo chat is how users reach the agent, so Rovo is not an in-app provider.
 
-`app.id` is a placeholder (`ari:cloud:ecosystem::app/REPLACE_WITH_REGISTERED_APP_ID`). `forge register` replaces it.
+`app.id` was written by `forge register` (the app is registered; the id is not a secret). To use your own copy, re-run `forge register`.
 
 Function keys are limited to 23 characters by the manifest validator, hence `rv-*` keys. Semantic tool names map as listed in ROVO_AGENT.md.
 
@@ -60,7 +60,8 @@ The legacy `/rest/api/3/search` has been removed by Atlassian, so only `/search/
 - Incidents = issues in the project labelled `incident` created in the last 90 days.
 - Docs = Confluence pages whose title contains `rollback` or `runbook` AND the service (project name) or release name. `verified` only if the page has the label `rollback-verified`. No page URL is attached (core `DocRecord` has none).
 - PR ids come from Jira remote links to `bitbucket.org` or `github.com` pull request URLs. No PullRequest records are created (reviews/merge state are unknown, never invented).
-- `dataset.unavailable` always contains `bitbucket`, `ci`, `security-scan` (no verified connector) and additionally `jira` / `confluence` when a read fails or the issue list was truncated (300 issues). Therefore a LIVE release is currently always `UNKNOWN`, never `READY`. This is deliberate and honest.
+- `dataset.notConfigured` contains `bitbucket`, `ci`, `security-scan` (no connector). They are not "unreadable": in LIVE mode (`dataset.jiraNative = true`) tests, security findings and approvals are **inferred from Jira labels, issue types and links** and marked INFERRED, never VERIFIED (see `docs/setup/JIRA_CONVENTIONS.md`).
+- `dataset.unavailable` contains `jira` / `confluence` when a read fails or the issue list was truncated (300 issues). Then the release is `UNKNOWN`, never `READY`. A release can reach `READY` only with zero active findings and every essential record either VERIFIED or INFERRED from Jira. Mock-tested only; not run on a real site.
 
 ## Known limitations
 

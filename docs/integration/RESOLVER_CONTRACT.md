@@ -32,7 +32,7 @@ Payload: `{ releaseId: string, config?: RuleConfig, dispositions?: Record<findin
 - `dispositions`: at most 300; `state` is `open|reviewed|dismissed`; `reason` at most 300 characters. Kept client-side and sent per call (no server persistence).
 
 Response: `{ dataset: Dataset, assessment: Assessment, graph: EvidenceGraph, ledger: LedgerSummary, plan: RemediationItem[] }`.
-`dataset.unavailable` lists unreadable sources; `assessment.status` is then `UNKNOWN`. `plan[].status` is `ticketed` when a TrustLens Jira issue already exists for the item.
+`dataset.unavailable` lists unreadable sources; `assessment.status` is then `UNKNOWN`. `dataset.notConfigured` lists sources with no connector (Bitbucket, CI, security-scan); `dataset.jiraNative` is true in LIVE mode, where tests, security and approvals are inferred from Jira labels, issue types and links (`assessment.coverage.inferred` counts them; see `docs/setup/JIRA_CONVENTIONS.md`). `plan[].status` is `ticketed` when a TrustLens Jira issue already exists for the item.
 
 ## askDetective
 

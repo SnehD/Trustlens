@@ -25,12 +25,12 @@ npm run test:e2e                                  # Playwright (needs the app bu
 npm run forge:validate                            # offline manifest validation
 ```
 
-## B. Run inside Atlassian (NOT done for this submission)
+## B. Run inside Atlassian
 
 ```bash
 npm install -g @forge/cli          # or: npx forge
 forge login                        # Atlassian API token (create at id.atlassian.com, choose Forge)
-forge register                     # ONCE; replaces the placeholder app.id in manifest.yml
+forge register                     # ONCE; writes the real app.id into manifest.yml
 npm run forge:validate
 npm run forge:lint                 # needs login
 npm run build:forge                # VITE_TRUSTLENS_MODE=forge vite build -> dist/frontend
@@ -55,7 +55,7 @@ Prerequisites on the site: a Jira Cloud site you can install apps on; Rovo enabl
 
 ### Expected live behaviour
 
-Every live release shows **UNKNOWN** today because Bitbucket, CI and security-scan have no connector. This is by design and not a bug.
+Bitbucket, CI and security-scan have no connector, so live releases are judged from **Jira labels, issue types and links** (tests, security and approvals are INFERRED, never VERIFIED); see `docs/setup/JIRA_CONVENTIONS.md`. A project that does not follow them shows mostly MISSING findings. Unreadable Jira or Confluence gives **UNKNOWN**. To see BLOCKED, READY and REVIEW REQUIRED releases, import the sample project from `docs/setup/JIRA_SAMPLE_PROJECT.md` (expected results confirmed against a mocked Jira only).
 
 ### Permissions
 
@@ -72,4 +72,4 @@ No external egress, no Bitbucket or Teamwork Graph scopes, no storage scope.
 
 ## C. Status of section B
 
-None of the steps in B were executed. The manifest was validated offline only; `forge lint` could not run without `forge login`.
+The steps in B were executed for this submission: the app is registered, `forge lint` reports no issues, and it is deployed and installed on Jira and Confluence (production).

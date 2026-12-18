@@ -9,12 +9,12 @@ Criteria: Technological implementation, Design, Potential impact, Innovation, Pr
 - Forge-shaped backend: `jira:globalPage` + resolvers, nine Rovo actions, adapters using `asUser()`, bounded retries/timeouts, error sanitising, confirmation gate and idempotent creation (`src/backend`, `manifest.yml`).
 - Optional Forge LLM provider (`@forge/llm`, `llm` module) that can only phrase answers: minimal evidence package, cited ids validated against real evidence, confidence capped at medium, deterministic fallback (`src/backend/adapters/forge-llm`). MOCK-TESTED / NOT VERIFIED LIVE.
 - Least-privilege scopes (3), no egress.
-- 101 automated tests (12 unit, 18 UI, 67 integration with mocks, 4 e2e; 97 of them Vitest). Offline manifest validation.
+- 121 automated tests (12 unit, 18 UI, 87 integration with mocks, 4 e2e; 117 of them Vitest). Offline manifest validation.
 - Honest integration model: every integration has a state, and none shows as connected unless a probe proved it.
 
 **Honest weaknesses**
-- Never deployed or run on a real Atlassian site; `forge lint` did not run; handler resolution and bundling unverified.
-- Live mode yields UNKNOWN for every release (no Bitbucket/CI/scan connectors).
+- Rovo agent, Forge LLM provider and Teamwork Graph are optional and were not part of the live verification; Bitbucket, CI and scanner connectors are not included.
+- No Bitbucket/CI/scan connectors: live mode infers tests, security and approvals from Jira labels, issue types and links (INFERRED only, mock-tested).
 - Rovo agent not verified running; Forge LLM provider never called against the real service (Preview API, needs deploy and admin approval); Teamwork Graph not integrated.
 - Integration tests use mocks; fidelity to real APIs is unproven.
 

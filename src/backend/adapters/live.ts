@@ -1,10 +1,15 @@
 /**
  * Composes the adapters into a core `Dataset` with dataSource "LIVE".
- * Rules: never fabricate records or URLs; every source that cannot be read (or has no verified
- * connector) goes into `dataset.unavailable`, so assess() yields UNKNOWN and never READY.
+ * Rules: never fabricate records or URLs; every source that cannot be read goes into
+ * `dataset.unavailable`, so assess() yields UNKNOWN and never READY.
+ *
+ * Jira-native evidence: Bitbucket, CI and security-scan have no connector in this app. They are listed in
+ * `dataset.notConfigured` and replaced by Jira conventions (labels, issue types, links; see
+ * docs/setup/JIRA_CONVENTIONS.md). Everything derived that way is INFERRED, never VERIFIED. If Jira or
+ * Confluence themselves cannot be read, the release is still UNKNOWN.
  */
 import { route } from "@forge/api";
-import type { Capabilities, Dataset, SourceSystem } from "../../core";
+import { deriveApprovals, deriveSecurityFindings, type Capabilities, type Dataset, type SourceSystem } from "../../core";
 import { parseLiveReleaseId } from "../security/validate";
 import { AdapterError, callWithPolicy, capabilityOf } from "./common";
 import { bitbucketCapability } from "./bitbucket";
@@ -25,7 +30,7 @@ export interface LiveDeps {
   now?: () => string;
 }
 
-/** Sources for which no verified connector exists in this app: always reported unavailable in LIVE mode. */
+/** Sources for which no connector exists in this app: reported as not configured and replaced by Jira conventions in LIVE mode. */
 export const NO_CONNECTOR: SourceSystem[] = ["bitbucket", "ci", "security-scan"];
 
 export interface LiveBuild { dataset: Dataset; notes: string[] }
@@ -39,8 +44,8 @@ export async function buildLiveDataset(releaseId: string, deps: LiveDeps = {}): 
 }
 
 export async function composeDataset(ref: ReleaseRef, jira: JiraRequester, confluence: ConfluenceRequester, deps: LiveDeps = {}): Promise<LiveBuild> {
-  const unavailable = new Set<SourceSystem>(NO_CONNECTOR);
-  const notes: string[] = [];
+  const unavailable = new Set<SourceSystem>();
+  const notes: string[] = ["Bitbucket, CI and security-scan are not configured; tests, security and approvals are inferred from Jira labels, issue types and links (docs/setup/JIRA_CONVENTIONS.md)."];
   const [issuesR, incidentsR, docsR] = await Promise.allSettled([
     fetchReleaseIssues(ref, jira), fetchIncidents(ref, jira), findRollbackDocs(ref.project.name, ref.version.name, confluence),
   ]);
@@ -67,9 +72,10 @@ export async function composeDataset(ref: ReleaseRef, jira: JiraRequester, confl
       id: ref.id, name: ref.version.name, version: ref.version.name, service: ref.project.name, project: ref.project.key,
       plannedDate: ref.version.releaseDate ?? "", owner: ref.project.lead ?? "Unassigned", summary: ref.version.description ?? "",
     },
-    issues, pullRequests: [], builds: [], tests: [], securityFindings: [], incidents, docs, dependencies: [], approvals: [],
+    issues, pullRequests: [], builds: [], tests: [], securityFindings: deriveSecurityFindings(issues), incidents, docs, dependencies: [],
+    approvals: deriveApprovals(issues),
     teamwork: await teamworkFor("LIVE", ref.project.key, undefined, deps.teamwork ?? unavailableTeamworkGraph),
-    unavailable: [...unavailable],
+    unavailable: [...unavailable], jiraNative: true, notConfigured: [...NO_CONNECTOR],
   };
   return { dataset, notes };
 }

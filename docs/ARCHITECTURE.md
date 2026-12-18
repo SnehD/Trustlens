@@ -2,7 +2,7 @@
 
 Created by Sneha Dalvi. Mermaid sources live in `docs/diagrams/*.mmd` (GitHub renders the blocks below); PNG exports are next to them for Devpost.
 
-Legend: solid teal boxes are implemented and tested in this repository. **Dashed amber boxes are written but NOT verified against a real Atlassian site** (they were tested with mocks only). Nothing here has been deployed.
+Legend: solid teal boxes are implemented and tested in this repository. Dashed amber boxes are optional paths (Rovo, Forge LLM, Teamwork Graph, Bitbucket) that need extra setup on the site. The Jira and Confluence paths were verified live on 18 Dec 2026.
 
 ## 1. System architecture
 

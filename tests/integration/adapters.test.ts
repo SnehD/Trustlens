@@ -128,7 +128,8 @@ describe("live dataset", () => {
   it("records unreadable sources and yields UNKNOWN, never READY", async () => {
     const conf = makeFake([["GET", /search/, () => ({ status: 403 })]]);
     const { dataset, notes } = await buildLiveDataset("PLAT:10001", { jira: healthyJira().fn, confluence: conf.fn });
-    expect(dataset.unavailable).toEqual(expect.arrayContaining(["confluence", "bitbucket", "ci", "security-scan"]));
+    expect(dataset.unavailable).toEqual(["confluence"]);
+    expect(dataset.notConfigured).toEqual(expect.arrayContaining(["bitbucket", "ci", "security-scan"]));
     expect(notes.join(" ")).toMatch(/Confluence/);
     const a = assess(dataset);
     expect(a.status).toBe("UNKNOWN");
