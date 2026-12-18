@@ -30,7 +30,7 @@ No Atlassian account needed. Or watch the demo video: `TrustLens_Demo.mp4`: 4:50
 |---|---|
 | Demo mode (local) | **DEMO** data (fictional company "Northstar Digital"), runs with `npm run dev` |
 | Live Jira / Confluence | **Verified on a real Jira Cloud site (18 Dec 2026)** with a fictional sample project (`docs/setup/JIRA_SAMPLE_PROJECT.md`) |
-| Atlassian deployment | Deployed with Forge; installed on Jira and Confluence (production environment). Installation link: [add link from the Developer Console] |
+| Atlassian deployment | Deployed with Forge; installed on Jira and Confluence (production environment). Installation link: given in the Devpost submission form (Developer Console distribution link) |
 | Bitbucket, CI, security scanners | Not included; in live mode tests, security and approvals are inferred from Jira labels and links (INFERRED) |
 | Rovo agent | Defined in the manifest; needs Rovo enabled on the site |
 | Forge LLM provider (Atlassian-hosted model, Preview; live data only) | Optional; needs Preview eligibility and admin approval. Not used in the demo |

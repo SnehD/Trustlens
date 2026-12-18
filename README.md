@@ -33,7 +33,7 @@ TrustLens is deployed with Forge and installed on Jira and Confluence (open it f
 
 After fixing the evidence in Jira (PAY-7 Done, the Highest-priority issues labelled `tested`), **Reassess** moved 2026.42 from 75 to 61. In live mode, tests, security and approvals are inferred from Jira labels, issue types and links (always labelled INFERRED), and anything unreadable makes the release UNKNOWN. The Rovo agent and the Forge LLM provider are optional extras that need to be enabled on the site.
 
-- Installation link: [add link from the Developer Console]
+- Installation link: provided to the judges in the Devpost submission form (the app is shared via the Atlassian Developer Console distribution link)
 - Demo video: [add video link]
 - Screenshots of the live app: [`media/screenshots/live-01-release-blocked.jpg`](media/screenshots/live-01-release-blocked.jpg), [graph](media/screenshots/live-02-evidence-graph.jpg), [ledger](media/screenshots/live-03-confidence-ledger.jpg), [after reassess](media/screenshots/live-04-after-reassess.jpg)
 

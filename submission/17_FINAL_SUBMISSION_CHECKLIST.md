@@ -56,7 +56,7 @@ Last local runs on the developer machine: `tsc --noEmit` clean; `eslint` clean; 
 - [ ] Demo video link
 - [ ] Public repository link
 - [ ] Screenshots (from `media/screenshots`: 01-radar to 09-release-ready)
-- [ ] Instructions for judges and installation link (create it in the Developer Console, then paste it here and in `JUDGE_QUICK_START.md`)
+- [ ] Instructions for judges and installation link (created in the Developer Console under Distribution; paste it only into the Devpost form, not into the public repo)
 - [ ] Re-read the current official rules and required fields on the hackathon page (this checklist does not restate official requirements)
 - [ ] Add the trademark note and "Created by Sneha Dalvi"
 - [ ] Final read: every claim marked live vs demo; no "live", "Rovo works", "Forge LLM works" or "Teamwork Graph" claims unless verified
